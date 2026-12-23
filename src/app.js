@@ -1,4 +1,4 @@
-import { street, esc, short, tone } from './street.mjs';
+import { street, arrow, esc, short, tone } from './street.mjs';
 
 // 안 될 때 화면에 나오는 말. 3초가 넘으면 느리다고, 20초가 넘으면 못 받았다고 알린다. tests/trouble.html이 일부러 만들어 본다
 const SAY = {
@@ -75,27 +75,28 @@ if ($('#data')) {
 // 휴대폰을 돌리면 옆집 쪽으로 도는 간판. 맞는 쪽을 보면 화면이 간판 색으로 켜진다
 async function point(list, i, from, place) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
-  let head = null, here = from, live = false, on = false, off = () => {};
+  let head = null, compass = false, here = from, live = false, on = false, off = () => {};
   const show = () => {
     const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < (on ? 25 : 15) || near);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
-    d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
+    d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null && matchMedia('(hover:hover) and (pointer:fine)').matches ? '마우스를 좌우로 옮기면 돌아감' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
     d.querySelector('.go').href = `https://map.kakao.com/link/by/walk/${spot(live ? '내 자리' : place, here)}/${spot(n.name, n.at)}`;
     if (face && !on) navigator.vibrate?.(60);
     on = face; d.classList.toggle('on', face);
   };
   const fill = () => {
     const n = list[i], [bg, fg] = tone(n.menu); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
-    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg><p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
+    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p>${arrow}<p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
     if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
     show();
   };
   const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const turn = e => {                            // 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
     let h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? facing(e) : null); if (h === null) return;
-    h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; show();      // 떨림을 줄여 따라간다
+    compass = true; h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; show();      // 떨림을 줄여 따라간다
   };
+  d.onpointermove = e => { if (e.pointerType === 'mouse' && !compass) { head = (e.clientX / innerWidth - .5) * 360; show(); } };      // 나침반이 없는 컴퓨터에서는 마우스로 돌려 본다
   d.onclose = () => { off(); d.remove(); };
   fill(); d.showModal();
   try { if (await window.DeviceOrientationEvent?.requestPermission?.() === 'denied') return; } catch { return; }

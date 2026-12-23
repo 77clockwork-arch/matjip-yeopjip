@@ -2,7 +2,7 @@
 //   node src/build.mjs              깃허브 페이지용
 //   BASE=/ node src/build.mjs       이 컴퓨터에서 볼 때
 import fs from 'node:fs'; import path from 'node:path';
-import { street, crowd, esc, short, tone } from './street.mjs';
+import { street, crowd, arrow, esc, short, tone } from './street.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..'), OUT = path.join(ROOT, 'site');
 const BASE = process.env.BASE ?? '/matjip-yeopjip/', SITE = process.env.SITE ?? 'https://77clockwork-arch.github.io/matjip-yeopjip/';
@@ -132,7 +132,7 @@ page('', {
   title: '맛집옆집 | 줄 서기 싫은 날, 걸어서 갈 싼 밥집', text: `맛집 줄 끝에서 휴대폰을 돌리면 걸어서 갈 수 있는 8,000원대 밥집 쪽을 가리킴. 서울은 AI가 추천한 식당의 ${ten}%가 10분 안에 옆집 있음.`,
   data: data(hero), card: card(hero, 60),
   body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 돌리면 싼 밥집 쪽에서 간판 켜짐</p>
-<p class="act"><button type="button" id="here" class="go">지금 여기서 옆집 찾기</button></p>
+<p class="act"><button type="button" id="here" class="go">${arrow}지금 여기서 옆집 찾기</button></p>
 <form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul></section>
 <section><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄에 서 있다면</h2>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
 <section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>

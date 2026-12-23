@@ -1,5 +1,5 @@
 /* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
-   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판과 옆집 찾기 단추에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
    글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
    크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
    여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
@@ -64,6 +64,12 @@ nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
 .act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
 .act .point, .act .go { background: var(--ink); color: #fff; }
 .act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+/* 첫 단추도 간판. 화살표가 돌다가 앞을 보면 켜진다. 휴대폰을 돌릴 때 생기는 일 그대로 */
+#here { background: #ffd400; color: var(--ink); animation: light 3.2s; }
+#here svg { flex: none; width: 30px; height: 30px; margin-right: 10px; fill: currentColor; animation: turn 3.2s; }
+@keyframes light { 0%, 78% { background: var(--ink); color: #fff; } }
+@keyframes turn { 0% { rotate: -140deg; } 32% { rotate: 80deg; } 58% { rotate: -40deg; } 80% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { #here, #here svg { animation: none; } }
 .act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
 
 form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }

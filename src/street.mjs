@@ -10,6 +10,7 @@ const SIGN = [
   [/삼겹|갈비|고기|불고기|제육|오리|닭|족발|보쌈|곱창/, '#1c1c1c', '#ffd400'],
   [/./, '#00764a', '#fff'],
 ];
+export const arrow = '<svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>';
 export const tone = menu => SIGN.find(([re]) => re.test(menu)).slice(1);
 
 function random(text) {
