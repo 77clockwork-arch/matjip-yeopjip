@@ -1,0 +1,28 @@
+name: 매주 새 AI 답으로 고치기
+on:
+  schedule: [{ cron: '20 21 * * *' }]     # 날마다 한국 시간 6시 20분. 새로 측정한 주가 없으면 GET /runs 한 번으로 끝난다. 일요일은 받지 않는다
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/cache@v6              # 받은 주를 저장해 두고 새 주만 받는다
+        with: { path: data/weeks, key: 'weeks-${{ github.run_id }}', restore-keys: weeks- }
+      - run: python src/week.py
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+      - run: python src/pair.py && python tests/test_places.py
+      - run: node src/build.mjs && node tests/site.mjs
+      - run: pip install pillow && python src/og.py
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
