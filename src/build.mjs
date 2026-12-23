@@ -98,7 +98,7 @@ function yeopjip(c, near) {
   const [h] = near[0];
   page(`y/${c.id}/`, {
     title: `${cheapTitle(c)} ${lead(c)[0]} ${won(lead(c)[1])} | 맛집옆집`,
-    text: `${c.gu} ${c.dong} ${c.name}. ${c.menu.map(([n, p]) => `${n} ${won(p)}`).join(', ')}. ${near.slice(0, 3).map(([h, w]) => `${short(h.name)}에서 걸어서 ${w}분`).join(', ')}`,
+    text: `${c.gu} ${c.dong} 착한가격업소 ${c.name}. ${c.menu.map(([n, p]) => `${n} ${won(p)}`).join(', ')}. ${near.slice(0, 3).map(([h, w]) => `${short(h.name)}에서 걸어서 ${w}분`).join(', ')}`,
     card: { ...card(h, WAIT), next: short(c.name), walk: near[0][1], menu: lead(c)[0], price: lead(c)[1], sign: tone(lead(c)[0]) },
     body: `<h1>${esc(c.name)}<small>${esc(short(h.name))}에서 걸어서 ${near[0][1]}분</small></h1><p class="sub">${esc(`${c.gu} ${c.dong} ${c.road}`)}${c.old ? ', 백년가게' : ''}</p>
 <ol class="board"><li ${paint(c)} class="on">${menu(c)}<p class="act">${maps(h, c)}</p></li></ol><p class="note">값은 ${LIST} 명단 기준. 오늘 영업은 지도에서 확인.</p>
@@ -133,10 +133,10 @@ page('', {
   data: data(hero), card: card(hero, 60),
   body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 돌리면 싼 밥집 쪽에서 간판 켜짐</p>
 <p class="act"><button type="button" id="here" class="go">${arrow}지금 여기서 옆집 찾기</button></p>
-<form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul></section>
+<form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul><p class="scan">${fs.readFileSync(path.join(ROOT, 'src', 'qr.svg'), 'utf8').trim()}휴대폰으로 열기</p></section>
 <section><div class="at"><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄 끝에서</h2><p class="act"><button type="button" class="point" ${paint(cheap.get(hero.next[0].id))}>${arrow}돌려 보기</button></p></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
-<section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
-<section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
+<div class="lists"><section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
+<section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section></div>
 <section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p></section>
 <section>${times}</section>
 <section class="fact"><h2>AI 여럿이 추천한 집일수록 줄</h2>${fact}</section>

@@ -17,9 +17,9 @@ h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; }
 h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray); }
 h2 { font-size: 26px; line-height: 1.25; }
 h2.small { font-size: 20px; }
-main > section { margin-top: 48px; }
+main > section, .lists > section { margin-top: 48px; border-top: 3px solid var(--ink); padding-top: 14px; }
 .two > section + section { margin-top: 8px; }
-main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
+.scan { display: none; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
 .logo { font-size: 22px; text-decoration: none; }
@@ -149,7 +149,9 @@ footer p { margin-bottom: 8px; }
 .way.cam.on > p { background: var(--bg); }
 
 @media (min-width: 900px) {
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .two, .lists { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  .scan { display: flex; align-items: center; gap: 20px; margin-top: 32px; font: 400 22px "Do Hyeon", sans-serif; }      /* 돌려 보는 것은 휴대폰에서 */
+  .scan svg { width: 116px; height: 116px; }
   .two > section { margin-top: 24px; }
   #street { margin-inline: 0; }
   h1 { font-size: 54px; }
