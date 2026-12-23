@@ -26,6 +26,16 @@ const bearing = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 
 // 휴대폰을 눕히면 위쪽이, 세우면 뒷면이 보는 쪽. 세운 채로는 alpha 혼자 흔들린다
 const facing = ({ alpha, beta, gamma }) => { const [a, b, g] = [alpha, beta, gamma].map(v => v * Math.PI / 180); return Math.abs(b) < 1 ? -alpha : Math.atan2(-Math.cos(a) * Math.sin(g) - Math.sin(a) * Math.sin(b) * Math.cos(g), Math.cos(a) * Math.sin(b) * Math.cos(g) - Math.sin(a) * Math.sin(g)) * 180 / Math.PI; };
 const turned = deg => (deg % 360 + 540) % 360 - 180;
+const ahead = (a, on) => Math.abs(a) < (on ? 25 : 15);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
+// 휴대폰이 보는 쪽을 알려 준다. 끄는 함수를 돌려준다. 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
+const compass = tell => {
+  let head = null; const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  const turn = e => {
+    let h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? facing(e) : null); if (h === null) return;
+    h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; tell(head);      // 떨림을 줄여 따라간다
+  };
+  addEventListener(kind, turn); return () => removeEventListener(kind, turn);
+};
 const side = deg => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
 const spot = (name, at) => `${encodeURIComponent(name.replace(/[,/]/g, ' '))},${at}`;
 const credit = '<li class="none src">맛집 이름 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></li>';
@@ -57,14 +67,16 @@ if ($('#data')) {
     const from = performance.now(), to = +range.value;
     requestAnimationFrame(function step(t) { const k = Math.min(Math.max(t - from, 0) / 900, 1); if (+range.value !== to) return; draw(Math.round(10 + (to - 10) * k)); if (k < 1) requestAnimationFrame(step); });
   }
-  all('.point').forEach((b, i) => b.onclick = () => point(data.next, i, data.at, short(data.house)));
+  // 휴대폰을 돌리면 단추의 화살표가 옆집 쪽으로 돌고, 맞는 쪽에서 켜진다. 누르기 전에도 된다. 첫 화면에서는 위치도 묻지 않는다
+  const id = location.pathname.match(/\/m\/(\w+)\//)?.[1], points = all('.point');
+  points.forEach((b, i) => b.onclick = () => point(data.next, i, data.at, short(data.house), !id));
+  compass(head => points.forEach((b, i) => { const a = turned(bearing(data.at, data.next[i].at) - head); b.firstElementChild.style.rotate = `${a}deg`; b.classList.toggle('on', ahead(a, b.classList.contains('on'))); }));
   all('.went').forEach((b, i) => {
     const n = data.next[i], today = new Date().toLocaleDateString('sv'), mine = w => w.id === n.id && w.day === today;
     const label = () => { const w = went.get().find(mine); b.textContent = w ? `안 선 줄 ${span(w.min)} 기록함` : '여기로 감'; b.setAttribute('aria-pressed', !!w); };
     b.onclick = () => { const L = went.get(); went.set(L.some(mine) ? L.filter(w => !mine(w)) : [...L, { id: n.id, day: today, min: Math.max(range.value - n.walk, 0), won: Math.max(data.price - n.price, 0) }]); label(); };
     label();
   });
-  const id = location.pathname.match(/\/m\/(\w+)\//)?.[1];
   if (id) seen.set([[id, short(data.house), data.next[0].walk], ...seen.get().filter(s => s[0] !== id)].slice(0, 4));
   if ($('#share')) $('#share').onclick = async e => {
     const n = data.next[at], link = `${location.href.split('#')[0]}#w=${range.value}&n=${at}`, text = `${short(data.house)} 줄 ${range.value}분. ${short(n.name)} 걸어서 ${n.walk}분, ${n.menu} ${won(n.price)}`;
@@ -73,11 +85,11 @@ if ($('#data')) {
 }
 
 // 휴대폰을 돌리면 옆집 쪽으로 도는 간판. 맞는 쪽을 보면 화면이 간판 색으로 켜진다
-async function point(list, i, from, place) {
+async function point(list, i, from, place, sample) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
-  let head = null, compass = false, here = from, live = false, on = false, off = () => {};
+  let head = null, real = false, here = from, live = false, on = false, off = () => {};
   const show = () => {
-    const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < (on ? 25 : 15) || near);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
+    const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (ahead(a, on) || near);
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null && matchMedia('(hover:hover) and (pointer:fine)').matches ? '마우스를 좌우로 옮기면 돌아감' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
@@ -91,25 +103,22 @@ async function point(list, i, from, place) {
     if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
     show();
   };
-  const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-  const turn = e => {                            // 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
-    let h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? facing(e) : null); if (h === null) return;
-    compass = true; h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; show();      // 떨림을 줄여 따라간다
-  };
-  d.onpointermove = e => { if (e.pointerType === 'mouse' && !compass) { head = (e.clientX / innerWidth - .5) * 360; show(); } };      // 나침반이 없는 컴퓨터에서는 마우스로 돌려 본다
+  d.onpointermove = e => { if (e.pointerType === 'mouse' && !real) { head = (e.clientX / innerWidth - .5) * 360; show(); } };      // 나침반이 없는 컴퓨터에서는 마우스로 돌려 본다
   d.onclose = () => { off(); d.remove(); };
   fill(); d.showModal();
   try { if (await window.DeviceOrientationEvent?.requestPermission?.() === 'denied') return; } catch { return; }
   if (!d.isConnected) return;
-  addEventListener(kind, turn);
+  const stop = compass(h => { real = true; head = h; show(); });
   // 멀리서 미리 볼 때는 맛집 앞에 선 것으로 친다
-  const watch = navigator.geolocation?.watchPosition(p => { const at = [p.coords.latitude, p.coords.longitude]; if (meters(at, from) > 2000) return; here = at; live = true; show(); }, () => {}, { enableHighAccuracy: true });
-  off = () => { removeEventListener(kind, turn); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
+  const watch = sample ? undefined : navigator.geolocation?.watchPosition(p => { const at = [p.coords.latitude, p.coords.longitude]; if (meters(at, from) > 2000) return; here = at; live = true; show(); }, () => {}, { enableHighAccuracy: true });
+  off = () => { stop(); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
 }
 
 // 이름으로 찾기, 내 자리에서 찾기
 if ($('#q')) {
   const q = $('#q'), hits = $('#hits'), say = t => { hits.hidden = false; hits.innerHTML = `<li class="none">${esc(t)}</li>`; };
+  // 내 자리에서 못 찾으면 까닭 아래에 첫 화면의 보기를 놓는다
+  const stuck = t => { say(t); hits.firstElementChild.insertAdjacentHTML('beforeend', `<p class="act"><button type="button">${esc($('.at h2').textContent)} 돌려 보기</button></p>`); hits.querySelector('button').onclick = () => $('.at .point').click(); };
   let list, wait;                                  // 목록, 목록이 오는 동안 보일 말
   const load = () => {
     if (!list) { wait = SAY.find; list = slowly(file('search.json'), () => { wait = SAY.slow; if (key(q.value)) say(wait); }).catch(e => { list = null; throw e; }); }
@@ -129,20 +138,20 @@ if ($('#q')) {
   $('#find').onsubmit = e => { e.preventDefault(); hits.querySelector('a')?.click(); };
 
   $('#here').onclick = async () => {
-    if (!navigator.geolocation) return say(SAY.unable);
+    if (!navigator.geolocation) return stuck(SAY.unable);
     try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch { /* 나침반 없이도 방향은 글로 보인다 */ }
     say(SAY.here);
     navigator.geolocation.getCurrentPosition(async p => {
       const me = [p.coords.latitude, p.coords.longitude], r = .0085, tiles = new Set([-r, r].flatMap(y => [-r, r].map(x => `${Math.floor((me[0] + y) * 20)}_${Math.floor((me[1] + x) * 20)}`)));
-      let parts; try { parts = await slowly(Promise.all([...tiles].map(t => file(`near/${t}.json`).catch(e => { if (e.none) return [[], []]; throw e; }))), () => say(SAY.slow)); } catch { return say(SAY.fail); }
+      let parts; try { parts = await slowly(Promise.all([...tiles].map(t => file(`near/${t}.json`).catch(e => { if (e.none) return [[], []]; throw e; }))), () => say(SAY.slow)); } catch { return stuck(SAY.fail); }
       const sort = (L, max, n) => L.map(c => ({ ...c, walk: walk(me, c.at) })).filter(c => c.walk <= max).sort((a, b) => a.walk - b.walk).slice(0, n);
       const near = parts.flatMap(x => x[0]).map(([name, y, x, menu, price, dong]) => ({ name, at: [y, x], menu, price, dong })), cheap = sort(near, 15, 6);
       const house = sort(parts.flatMap(x => x[1]).map(([id, name, y, x]) => ({ id, name, at: [y, x] })), 5, 4);
-      if (!cheap.length) return say(SAY.far(sort(near, 60, 1)[0]));
+      if (!cheap.length) return stuck(SAY.far(sort(near, 60, 1)[0]));
       hits.hidden = false;
       hits.innerHTML = `<li class="head">여기서 걸어서 갈 옆집</li>${cheap.map(n => `<li><button type="button"><b><i style="--bg:${tone(n.menu)[0]};--fg:${tone(n.menu)[1]}">${esc(short(n.name))}</i></b><span>${n.walk}분</span><em>${esc(n.menu)} ${won(n.price)}, ${esc(n.dong)}</em></button></li>`).join('')}${house.length ? `<li class="head">지금 줄 선 집</li>${house.map(h => `<li><a href="${url(`m/${h.id}/`)}"><b>${esc(h.name)}</b><span>${h.walk}분</span></a></li>`).join('')}${credit}` : ''}`;
       hits.querySelectorAll('button').forEach((b, i) => b.onclick = () => point(cheap, i, me, '내 자리')); point(cheap, 0, me, '내 자리');
-    }, e => say(e.code === 1 ? SAY.denied : SAY.lost), { timeout: 1e4, maximumAge: 6e4, enableHighAccuracy: true });
+    }, e => stuck(e.code === 1 ? SAY.denied : SAY.lost), { timeout: 1e4, maximumAge: 6e4, enableHighAccuracy: true });
   };
   if (seen.get().length) $('#find').insertAdjacentHTML('afterend', `<p class="seen">지난번 본 집 ${seen.get().map(([id, name, min]) => `<a href="${url(`m/${id}/`)}">${esc(name)} ${min}분</a>`).join('')}</p>`);
   const L = went.get(), min = L.reduce((s, w) => s + w.min, 0), saved = L.reduce((s, w) => s + w.won, 0);

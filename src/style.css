@@ -18,19 +18,22 @@ h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray
 h2 { font-size: 26px; line-height: 1.25; }
 h2.small { font-size: 20px; }
 main > section { margin-top: 48px; }
-.two > section + section { margin-top: 20px; }
+.two > section + section { margin-top: 8px; }
 main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
 .logo { font-size: 22px; text-decoration: none; }
 .logo span { color: #6e6e6c; }
 nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
-.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub { margin: 6px 0 8px; color: var(--gray); }
 .sub a { margin-right: 6px; font-size: inherit; }
 .note { margin-top: 12px; font-size: 14px; color: var(--gray); }
 .late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
 
 /* 길 그림. 화면 끝에서 끝까지 */
+.at { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+.at button { padding: 0 12px; }
+.at + #street { margin-top: 0; }
 #street { margin: 8px -16px 0; }
 #street svg { display: block; width: 100%; height: auto; }
 .sign text { font-family: "Do Hyeon", sans-serif; }
@@ -62,11 +65,13 @@ nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
 .act { display: flex; flex-wrap: wrap; gap: 8px; }
 .note + .act { margin-top: 12px; }
 .act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act svg { flex: none; width: 20px; height: 20px; margin-right: 6px; fill: currentColor; }
 .act .point, .act .go { background: var(--ink); color: #fff; }
+.act .point.on { background: var(--bg); color: var(--fg); }
 .act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
 /* 첫 단추도 간판. 화살표가 돌다가 앞을 보면 켜진다. 휴대폰을 돌릴 때 생기는 일 그대로 */
 #here { background: #ffd400; color: var(--ink); animation: light 3.2s; }
-#here svg { flex: none; width: 30px; height: 30px; margin-right: 10px; fill: currentColor; animation: turn 3.2s; }
+#here svg { width: 30px; height: 30px; margin-right: 10px; animation: turn 3.2s; }
 @keyframes light { 0%, 78% { background: var(--ink); color: #fff; } }
 @keyframes turn { 0% { rotate: -140deg; } 32% { rotate: 80deg; } 58% { rotate: -40deg; } 80% { rotate: 0deg; } }
 @media (prefers-reduced-motion: reduce) { #here, #here svg { animation: none; } }
@@ -86,6 +91,7 @@ form input::placeholder { color: #6b6b69; }
 .src { font-size: 14px; color: var(--gray); }
 .rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
 .rows .none { color: var(--gray); }
+.none .act { margin-top: 8px; }
 .seen { margin-top: 6px; color: var(--gray); }
 .seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
 .kinds a { margin: 0 18px 0 0; }
