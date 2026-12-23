@@ -3,13 +3,145 @@
 <title>성남동 강릉식당 야채비빔밥 6,000원 | 맛집옆집</title><meta name="description" content="강릉시 성남동 강릉식당. 야채비빔밥 6,000원, 소고기비빔밥 8,000원, 제육비빔밥 8,000원. 여왕개미식당에서 걸어서 1분, 감자바우 장칼국수에서 걸어서 2분, 강릉이래요에서 걸어서 2분"><link rel="canonical" href="https://77clockwork-arch.github.io/matjip-yeopjip/y/cef70b7e/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="맛집옆집"><meta property="og:title" content="성남동 강릉식당 야채비빔밥 6,000원 | 맛집옆집"><meta property="og:description" content="강릉시 성남동 강릉식당. 야채비빔밥 6,000원, 소고기비빔밥 8,000원, 제육비빔밥 8,000원. 여왕개미식당에서 걸어서 1분, 감자바우 장칼국수에서 걸어서 2분, 강릉이래요에서 걸어서 2분"><meta property="og:url" content="https://77clockwork-arch.github.io/matjip-yeopjip/y/cef70b7e/"><meta property="og:image" content="https://77clockwork-arch.github.io/matjip-yeopjip/og/y/cef70b7e.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/matjip-yeopjip/icon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap"><link rel="stylesheet" href="/matjip-yeopjip/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
+   크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
+   여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
+   누르는 곳은 높이 44 이상. 그림자, 둥근 모서리, 아이콘 없음 */
+:root { --ink: #111; --gray: #5c5c5a; --red: #d0021b; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { max-width: 1040px; margin: 0 auto; padding: 0 16px 56px; background: #fff; color: var(--ink); font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+h1, h2, h3, .logo, dt, dd, #gain, .go, .rows b, .rows span, #mine b, .way { font-family: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 400; }
+h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; }
+h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray); }
+h2 { font-size: 26px; line-height: 1.25; }
+h2.small { font-size: 20px; }
+main > section { margin-top: 48px; }
+.two > section + section { margin-top: 20px; }
+main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.logo { font-size: 22px; text-decoration: none; }
+.logo span { color: #6e6e6c; }
+nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
+.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub a { margin-right: 6px; font-size: inherit; }
+.note { margin-top: 12px; font-size: 14px; color: var(--gray); }
+.late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
+
+/* 길 그림. 화면 끝에서 끝까지 */
+#street { margin: 8px -16px 0; }
+#street svg { display: block; width: 100%; height: auto; }
+.sign text { font-family: "Do Hyeon", sans-serif; }
+.len text, .fact text { font: 700 12.5px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.wait { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.wait output { font: 400 22px "Do Hyeon", sans-serif; }
+#wait { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 56px; padding-top: 32px; background: none; cursor: grab; }
+#wait::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }
+#wait::-moz-range-track { height: 4px; background: var(--ink); }
+/* 손잡이는 줄 끝에 선 사람 */
+#wait::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 46px; margin-top: -38px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#wait::-moz-range-thumb { width: 32px; height: 46px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#gain { font-size: 46px; line-height: 1.15; color: var(--red); }
+#clock { display: flex; flex-wrap: wrap; gap: 0 16px; }
+#clock span { color: var(--gray); }
+#clock + .act { margin-top: 12px; }
+
+/* 차림표. 간판 하나에 메뉴와 값 */
+.board { list-style: none; margin-top: 14px; }
+.board li { border: 2px solid var(--ink); margin-bottom: 20px; padding: 0 12px 12px; }
+.board h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 -12px 8px; padding: 0 12px; background: var(--bg); color: var(--fg); border-bottom: 2px solid var(--ink); font-size: 28px; line-height: 1.15; }
+.board h3 button { flex: 1; min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.board h3 span { flex: none; margin-left: 12px; }
+.board dl { padding-top: 6px; }
+.board dl div { display: flex; align-items: baseline; font-size: 22px; line-height: 1.5; }
+.board dl div::before { content: ""; order: 1; flex: 1; min-width: 20px; margin: 0 8px; border-bottom: 2px dotted #8a8a88; }
+.board dd { order: 2; white-space: nowrap; }
+.tag { margin: 6px 0 12px; font-size: 14px; color: var(--gray); }
+.act { display: flex; flex-wrap: wrap; gap: 8px; }
+.note + .act { margin-top: 12px; }
+.act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act .point, .act .go { background: var(--ink); color: #fff; }
+.act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+.act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
+
+form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }
+form input::placeholder { color: #6b6b69; }
+
+/* 맛집 줄. 왼쪽 회색이 맛집, 색 간판이 옆집 */
+.rows { list-style: none; margin-top: 8px; }
+.rows li { border-bottom: 1px solid #cfcfcd; padding: 10px 0; }
+.rows li:not(.none) > a:first-child, .rows li > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.rows b, .rows span { font-size: 22px; line-height: 1.3; }
+.rows b small { font-size: 16px; color: var(--gray); }
+.rows em { grid-column: 1 / -1; font-style: normal; }
+.rows i { display: inline-block; margin-right: 4px; padding: 1px 7px 0; background: var(--bg); color: var(--fg); font: 400 17px/1.5 "Do Hyeon", sans-serif; }
+.src { font-size: 14px; color: var(--gray); }
+.rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
+.rows .none { color: var(--gray); }
+.seen { margin-top: 6px; color: var(--gray); }
+.seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
+.kinds a { margin: 0 18px 0 0; }
+.kinds [aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+
+#mine b { font-size: 26px; }
+.fact p { margin-top: 10px; }
+.fact svg { display: block; width: 100%; max-width: 480px; margin-top: 10px; }
+.areas { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.areas a { padding: 10px 0; }
+.areas small { font-size: 14px; color: var(--gray); }
+#areas h3 { margin-top: 18px; font-size: 20px; }
+.said dl { margin-top: 8px; }
+.said dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.said dt { color: var(--gray); }
+.said dt, .said dd { font-family: inherit; }
+.said dd small { display: block; font-size: 14px; color: var(--gray); }
+.times { margin-top: 8px; }
+.times div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.times dt { font-size: 26px; line-height: 1.2; }
+.times dd { font-family: inherit; }
+.times q { display: block; quotes: "“" "”"; }
+.plain { padding-left: 18px; margin: 6px 0 28px; }
+.plain li { padding: 3px 0; }
+footer { margin-top: 56px; padding-top: 14px; border-top: 3px solid var(--ink); font-size: 14px; color: var(--gray); }
+footer p { margin-bottom: 8px; }
+
+/* 옆집 쪽을 가리키는 간판. 맞는 쪽을 보면 화면 전체가 간판 색으로 켜진다 */
+.point, .way button { -webkit-tap-highlight-color: transparent; }      /* 누른 자국이 새로 열린 화면 위에 남지 않게 */
+.way { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 16px 20px 24px; overflow: hidden; text-align: center; font-size: 22px; line-height: 1.25; background: #fff; color: var(--ink); }
+.way[open] { display: flex; flex-direction: column; align-items: center; }
+.way form { align-self: flex-end; }
+.way form button { min-width: 64px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; }
+.way h2 { font-size: 44px; line-height: 1.1; }
+.way svg { flex: 1; min-height: 0; width: min(76vw, 340px); margin: 8px 0; fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
+.way .min { font-size: 64px; line-height: 1; }
+.way .hint { min-height: 1.3em; margin: 6px 0 12px; }
+.way .act { width: 100%; max-width: 420px; }
+.way .act > * { flex: 1; min-height: 54px; font: 400 20px "Do Hyeon", sans-serif; }
+.way.on { background: var(--bg); color: var(--fg); }
+.way.on svg { fill: var(--fg); stroke: var(--fg); }
+
+@media (min-width: 900px) {
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .two > section { margin-top: 24px; }
+  #street { margin-inline: 0; }
+  h1 { font-size: 54px; }
+}
+</style>
 </head><body data-week="2026-12-20">
 <header><a class="logo" href="/matjip-yeopjip/"><span>맛집</span>옆집</a><nav><a href="/matjip-yeopjip/#areas">동네</a><a href="/matjip-yeopjip/how/">고르는 법</a></nav></header>
-<main><h1>강릉식당<small>여왕개미식당에서 걸어서 1분</small></h1><p class="sub">강릉시 성남동 금성로23번길 4-10</p>
+<main><noscript><p class="late">자바스크립트 꺼짐. 동네 목록과 길찾기는 됨. 이름 찾기와 나침반은 안 됨.</p></noscript><h1>강릉식당<small>여왕개미식당에서 걸어서 1분</small></h1><p class="sub">강릉시 성남동 금성로23번길 4-10</p>
 <ol class="board"><li style="--bg:#00764a;--fg:#fff" class="on"><dl><div><dt>야채비빔밥</dt><dd>6,000원</dd></div><div><dt>소고기비빔밥</dt><dd>8,000원</dd></div><div><dt>제육비빔밥</dt><dd>8,000원</dd></div></dl><p class="act"><a href="https://map.kakao.com/link/by/walk/%EC%97%AC%EC%99%95%EA%B0%9C%EB%AF%B8%EC%8B%9D%EB%8B%B9,37.75375,128.89807/%EA%B0%95%EB%A6%89%EC%8B%9D%EB%8B%B9,37.75361,128.89781" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EC%84%B1%EB%82%A8%EB%8F%99%20%EA%B0%95%EB%A6%89%EC%8B%9D%EB%8B%B9" target="_blank" rel="noopener">네이버 지도</a></p></li></ol><p class="note">값은 2026년 9월 30일 명단 기준. 오늘 영업은 지도에서 확인.</p>
 <h2>이 집을 옆에 둔 맛집</h2><ul class="rows"><li><a href="/matjip-yeopjip/m/ce442064/"><b>여왕개미식당</b><span>1분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%99%95%EA%B0%9C%EB%AF%B8%EC%8B%9D%EB%8B%B9-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/7e4243e4/"><b>감자바우 장칼국수</b><span>2분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B0%90%EC%9E%90%EB%B0%94%EC%9A%B0-%EC%9E%A5%EC%B9%BC%EA%B5%AD%EC%88%98-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/3e327628/"><b>강릉이래요</b><span>2분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B0%95%EB%A6%89%EC%9D%B4%EB%9E%98%EC%9A%94-gangneung">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/c7c3850d/"><b>광덕식당</b><span>2분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EB%8D%95%EC%8B%9D%EB%8B%B9-%EC%A4%91%EC%95%99%EC%8B%9C%EC%9E%A5%EC%A0%90-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/927c7d9f/"><b>두에시스</b><span>3분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%91%90%EC%97%90%EC%8B%9C%EC%8A%A4-gangneung">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/9caeb6b1/"><b>배니닭강정</b><span>3분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%B0%B0%EB%8B%88%EB%8B%AD%EA%B0%95%EC%A0%95-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/c7c4d602/"><b>온정당</b><span>3분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%98%A8%EC%A0%95%EB%8B%B9-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/484aa46c/"><b>달떡볶이</b><span>4분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%8B%AC%EB%96%A1%EB%B3%B6%EC%9D%B4-gangneung">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/1e1dbb9a/"><b>스테이크킹</b><span>4분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC%ED%82%B9-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/de5dd32e/"><b>홍짬뽕</b><span>5분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%99%8D%EC%A7%AC%EB%BD%95-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/bbc2abfd/"><b>임당식당</b><span>7분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%9E%84%EB%8B%B9%EC%8B%9D%EB%8B%B9-gangneung">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/a11eae2d/"><b>청이</b><span>8분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B2%AD%EC%9D%B4-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/78c9988e/"><b>정화식당</b><span>9분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%A0%95%ED%99%94%EC%8B%9D%EB%8B%B9-gangneung">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/fdd84c47/"><b>비로소시</b><span>9분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%B9%84%EB%A1%9C%EC%86%8C%EC%8B%9C-gangneung">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/43f41dcc/"><b>오하이오</b><span>10분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%ED%95%98%EC%9D%B4%EC%98%A4-gangneung">AI 2곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/c977556d/"><b>강릉닭강정</b><span>12분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B0%95%EB%A6%89%EB%8B%AD%EA%B0%95%EC%A0%95-%EC%9E%84%EB%8B%B9%EC%A0%90-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/89c4eca8/"><b>효주원</b><span>13분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%9A%A8%EC%A3%BC%EC%9B%90-gangneung">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/710e998b/"><b>교동반점</b><span>14분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B5%90%EB%8F%99%EB%B0%98%EC%A0%90-gangneung">AI 2곳 추천, 줄 이야기 3주 중 1주. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/ab0ee013/"><b>스미야키센</b><span>14분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EB%AF%B8%EC%95%BC%ED%82%A4%EC%84%BC-gangneung">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/059a0620/"><b>시만차</b><span>15분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8B%9C%EB%A7%8C%EC%B0%A8-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/70e14075/"><b>이만구 교동짬뽕</b><span>15분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%9D%B4%EB%A7%8C%EA%B5%AC-%EA%B5%90%EB%8F%99%EC%A7%AC%EB%BD%95-%EB%B3%B8%EC%A0%90-gangneung">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/ee28ee43/"><b>정선이모네식당</b><span>15분</span><em>강릉</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%A0%95%EC%84%A0%EC%9D%B4%EB%AA%A8%EB%84%A4%EC%8B%9D%EB%8B%B9-gangneung">AI 1곳 추천. 12월 20일 주</a></li></ul>
 <p class="note">강릉식당을 추천한 AI 없음. 12월 6일 주부터 12월 20일 주까지 측정. 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining/r/gangneung">GenRank.com 강릉 식당</a></p></main>
 <footer><p>AI 답은 12월 6일 주부터 12월 20일 주까지 측정. 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></p><p>옆집 메뉴와 값: 행정안전부 착한가격업소, 2026년 9월 30일<br>가게 위치: 소상공인시장진흥공단 상가정보, 2026년 9월 30일</p><p><a href="https://github.com/77clockwork-arch/matjip-yeopjip">코드 보기</a></p></footer>
-<script type="module" src="/matjip-yeopjip/app.js"></script>
+<script type="module" src="/matjip-yeopjip/app.js" onerror="document.querySelector('main').insertAdjacentHTML('afterbegin','&lt;p class=late&gt;단추를 움직이는 파일을 못 받음. 새로고침하면 다시 받음.&lt;/p&gt;')"></script>
 </body></html>

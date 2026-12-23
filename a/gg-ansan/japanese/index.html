@@ -3,12 +3,144 @@
 <title>안산 일식 맛집 웨이팅 길 때, 걸어서 갈 옆집 | 맛집옆집</title><meta name="description" content="AI가 추천하고 위치를 찾은 안산 일식 식당 49곳 중 46곳은 걸어서 10분 안에 싼 밥집 있음. 카츠오모이 옆 맛사랑콩사랑, 여우카츠 옆 백년식당서서갈비, 스시일기 옆 전주시골순대국"><link rel="canonical" href="https://77clockwork-arch.github.io/matjip-yeopjip/a/gg-ansan/japanese/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="맛집옆집"><meta property="og:title" content="안산 일식 맛집 웨이팅 길 때, 걸어서 갈 옆집 | 맛집옆집"><meta property="og:description" content="AI가 추천하고 위치를 찾은 안산 일식 식당 49곳 중 46곳은 걸어서 10분 안에 싼 밥집 있음. 카츠오모이 옆 맛사랑콩사랑, 여우카츠 옆 백년식당서서갈비, 스시일기 옆 전주시골순대국"><meta property="og:url" content="https://77clockwork-arch.github.io/matjip-yeopjip/a/gg-ansan/japanese/"><meta property="og:image" content="https://77clockwork-arch.github.io/matjip-yeopjip/og/a/gg-ansan/japanese.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/matjip-yeopjip/icon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap"><link rel="stylesheet" href="/matjip-yeopjip/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
+   크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
+   여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
+   누르는 곳은 높이 44 이상. 그림자, 둥근 모서리, 아이콘 없음 */
+:root { --ink: #111; --gray: #5c5c5a; --red: #d0021b; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { max-width: 1040px; margin: 0 auto; padding: 0 16px 56px; background: #fff; color: var(--ink); font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+h1, h2, h3, .logo, dt, dd, #gain, .go, .rows b, .rows span, #mine b, .way { font-family: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 400; }
+h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; }
+h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray); }
+h2 { font-size: 26px; line-height: 1.25; }
+h2.small { font-size: 20px; }
+main > section { margin-top: 48px; }
+.two > section + section { margin-top: 20px; }
+main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.logo { font-size: 22px; text-decoration: none; }
+.logo span { color: #6e6e6c; }
+nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
+.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub a { margin-right: 6px; font-size: inherit; }
+.note { margin-top: 12px; font-size: 14px; color: var(--gray); }
+.late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
+
+/* 길 그림. 화면 끝에서 끝까지 */
+#street { margin: 8px -16px 0; }
+#street svg { display: block; width: 100%; height: auto; }
+.sign text { font-family: "Do Hyeon", sans-serif; }
+.len text, .fact text { font: 700 12.5px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.wait { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.wait output { font: 400 22px "Do Hyeon", sans-serif; }
+#wait { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 56px; padding-top: 32px; background: none; cursor: grab; }
+#wait::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }
+#wait::-moz-range-track { height: 4px; background: var(--ink); }
+/* 손잡이는 줄 끝에 선 사람 */
+#wait::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 46px; margin-top: -38px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#wait::-moz-range-thumb { width: 32px; height: 46px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#gain { font-size: 46px; line-height: 1.15; color: var(--red); }
+#clock { display: flex; flex-wrap: wrap; gap: 0 16px; }
+#clock span { color: var(--gray); }
+#clock + .act { margin-top: 12px; }
+
+/* 차림표. 간판 하나에 메뉴와 값 */
+.board { list-style: none; margin-top: 14px; }
+.board li { border: 2px solid var(--ink); margin-bottom: 20px; padding: 0 12px 12px; }
+.board h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 -12px 8px; padding: 0 12px; background: var(--bg); color: var(--fg); border-bottom: 2px solid var(--ink); font-size: 28px; line-height: 1.15; }
+.board h3 button { flex: 1; min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.board h3 span { flex: none; margin-left: 12px; }
+.board dl { padding-top: 6px; }
+.board dl div { display: flex; align-items: baseline; font-size: 22px; line-height: 1.5; }
+.board dl div::before { content: ""; order: 1; flex: 1; min-width: 20px; margin: 0 8px; border-bottom: 2px dotted #8a8a88; }
+.board dd { order: 2; white-space: nowrap; }
+.tag { margin: 6px 0 12px; font-size: 14px; color: var(--gray); }
+.act { display: flex; flex-wrap: wrap; gap: 8px; }
+.note + .act { margin-top: 12px; }
+.act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act .point, .act .go { background: var(--ink); color: #fff; }
+.act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+.act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
+
+form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }
+form input::placeholder { color: #6b6b69; }
+
+/* 맛집 줄. 왼쪽 회색이 맛집, 색 간판이 옆집 */
+.rows { list-style: none; margin-top: 8px; }
+.rows li { border-bottom: 1px solid #cfcfcd; padding: 10px 0; }
+.rows li:not(.none) > a:first-child, .rows li > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.rows b, .rows span { font-size: 22px; line-height: 1.3; }
+.rows b small { font-size: 16px; color: var(--gray); }
+.rows em { grid-column: 1 / -1; font-style: normal; }
+.rows i { display: inline-block; margin-right: 4px; padding: 1px 7px 0; background: var(--bg); color: var(--fg); font: 400 17px/1.5 "Do Hyeon", sans-serif; }
+.src { font-size: 14px; color: var(--gray); }
+.rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
+.rows .none { color: var(--gray); }
+.seen { margin-top: 6px; color: var(--gray); }
+.seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
+.kinds a { margin: 0 18px 0 0; }
+.kinds [aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+
+#mine b { font-size: 26px; }
+.fact p { margin-top: 10px; }
+.fact svg { display: block; width: 100%; max-width: 480px; margin-top: 10px; }
+.areas { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.areas a { padding: 10px 0; }
+.areas small { font-size: 14px; color: var(--gray); }
+#areas h3 { margin-top: 18px; font-size: 20px; }
+.said dl { margin-top: 8px; }
+.said dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.said dt { color: var(--gray); }
+.said dt, .said dd { font-family: inherit; }
+.said dd small { display: block; font-size: 14px; color: var(--gray); }
+.times { margin-top: 8px; }
+.times div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.times dt { font-size: 26px; line-height: 1.2; }
+.times dd { font-family: inherit; }
+.times q { display: block; quotes: "“" "”"; }
+.plain { padding-left: 18px; margin: 6px 0 28px; }
+.plain li { padding: 3px 0; }
+footer { margin-top: 56px; padding-top: 14px; border-top: 3px solid var(--ink); font-size: 14px; color: var(--gray); }
+footer p { margin-bottom: 8px; }
+
+/* 옆집 쪽을 가리키는 간판. 맞는 쪽을 보면 화면 전체가 간판 색으로 켜진다 */
+.point, .way button { -webkit-tap-highlight-color: transparent; }      /* 누른 자국이 새로 열린 화면 위에 남지 않게 */
+.way { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 16px 20px 24px; overflow: hidden; text-align: center; font-size: 22px; line-height: 1.25; background: #fff; color: var(--ink); }
+.way[open] { display: flex; flex-direction: column; align-items: center; }
+.way form { align-self: flex-end; }
+.way form button { min-width: 64px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; }
+.way h2 { font-size: 44px; line-height: 1.1; }
+.way svg { flex: 1; min-height: 0; width: min(76vw, 340px); margin: 8px 0; fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
+.way .min { font-size: 64px; line-height: 1; }
+.way .hint { min-height: 1.3em; margin: 6px 0 12px; }
+.way .act { width: 100%; max-width: 420px; }
+.way .act > * { flex: 1; min-height: 54px; font: 400 20px "Do Hyeon", sans-serif; }
+.way.on { background: var(--bg); color: var(--fg); }
+.way.on svg { fill: var(--fg); stroke: var(--fg); }
+
+@media (min-width: 900px) {
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .two > section { margin-top: 24px; }
+  #street { margin-inline: 0; }
+  h1 { font-size: 54px; }
+}
+</style>
 </head><body data-week="2026-12-20">
 <header><a class="logo" href="/matjip-yeopjip/"><span>맛집</span>옆집</a><nav><a href="/matjip-yeopjip/#areas">동네</a><a href="/matjip-yeopjip/how/">고르는 법</a></nav></header>
-<main><h1>안산 일식<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub">AI가 추천하고 위치를 찾은 식당 49곳 중 46곳은 걸어서 10분 안에 옆집 있음</p>
+<main><noscript><p class="late">자바스크립트 꺼짐. 동네 목록과 길찾기는 됨. 이름 찾기와 나침반은 안 됨.</p></noscript><h1>안산 일식<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub">AI가 추천하고 위치를 찾은 식당 49곳 중 46곳은 걸어서 10분 안에 옆집 있음</p>
 <p class="kinds"><a href="/matjip-yeopjip/a/gg-ansan/">전체</a><a href="/matjip-yeopjip/a/gg-ansan/korean/">한식</a><a href="/matjip-yeopjip/a/gg-ansan/chinese/">중식</a><a href="/matjip-yeopjip/a/gg-ansan/japanese/" aria-current="page">일식</a><a href="/matjip-yeopjip/a/gg-ansan/western/">양식</a></p>
 <ul class="rows"><li><a href="/matjip-yeopjip/m/7d4d1314/"><b>카츠오모이</b><span>4분</span><em><i style="--bg:#d8231a;--fg:#fff">맛사랑콩사랑</i> 비지찌개 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B9%B4%EC%B8%A0%EC%98%A4%EB%AA%A8%EC%9D%B4-%EC%95%88%EC%82%B0%EC%A4%91%EC%95%99%EC%A0%90-gg-ansan">AI 2곳 추천, 줄 이야기 3주 중 1주. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/a95ea8ed/"><b>여우카츠</b><span>3분</span><em><i style="--bg:#00764a;--fg:#fff">백년식당서서갈비</i> 육개장 8,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9A%B0%EC%B9%B4%EC%B8%A0-gg-ansan">AI 1곳 추천, 줄 이야기 3주 중 1주. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/2282d7ff/"><b>스시일기</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%EC%9D%BC%EA%B8%B0-gg-ansan">AI 3곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/92f64f89/"><b>돈카츠석</b><span>1분</span><em><i style="--bg:#00764a;--fg:#fff">드레푸드</i> 한식뷔페 8,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%8F%88%EC%B9%B4%EC%B8%A0%EC%84%9D-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/0bb323a7/"><b>스시와라참치</b><span>2분</span><em><i style="--bg:#ffd400;--fg:#111">김밥, 말다</i> 라면 4,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%EC%99%80%EB%9D%BC%EC%B0%B8%EC%B9%98-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/dc4b2f08/"><b>코이아이</b><span>2분</span><em><i style="--bg:#00764a;--fg:#fff">드레푸드</i> 한식뷔페 8,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%9D%B4%EC%95%84%EC%9D%B4-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/02d4a26b/"><b>긴자료코</b><span>3분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">마루솥뚜껑와인삼겹살</i> 삼겹살(150g) 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B8%B4%EC%9E%90%EB%A3%8C%EC%BD%94-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/8172d837/"><b>삿뽀로</b><span>5분</span><em><i style="--bg:#d8231a;--fg:#fff">맛사랑콩사랑</i> 비지찌개 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%82%BF%EB%BD%80%EB%A1%9C-%EC%95%88%EC%82%B0%EC%A0%90-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/7fa0cec0/"><b>어화일식</b><span>5분</span><em><i style="--bg:#d8231a;--fg:#fff">이가본식당</i> 황태탕 10,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%96%B4%ED%99%94%EC%9D%BC%EC%8B%9D-gg-ansan">AI 2곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/b0dfa86d/"><b>사이쵸쇼우지</b><span>1분</span><em><i style="--bg:#00764a;--fg:#fff">온다젤라또</i> 젤라또 1스쿱(70g) 4,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%82%AC%EC%9D%B4%EC%B5%B8%EC%87%BC%EC%9A%B0%EC%A7%80-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/2a241ce1/"><b>석석석</b><span>1분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%84%9D%EC%84%9D%EC%84%9D-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/e3966170/"><b>스시이안앤</b><span>1분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%EC%9D%B4%EC%95%88%EC%95%A4-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/ccd33772/"><b>스시한입</b><span>1분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%ED%95%9C%EC%9E%85-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/22a166a1/"><b>야키토리 사화</b><span>1분</span><em><i style="--bg:#d8231a;--fg:#fff">이가본식당</i> 황태탕 10,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%95%BC%ED%82%A4%ED%86%A0%EB%A6%AC-%EC%82%AC%ED%99%94-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/a65cef56/"><b>초밥한점</b><span>1분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">큰집식당</i> 한돈돼지갈비찜 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B4%88%EB%B0%A5%ED%95%9C%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/ee1c6e59/"><b>키무스시</b><span>1분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%82%A4%EB%AC%B4%EC%8A%A4%EC%8B%9C-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/c1c53a95/"><b>키테이</b><span>1분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">마루솥뚜껑와인삼겹살</i> 삼겹살(150g) 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%82%A4%ED%85%8C%EC%9D%B4-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/c55ca8d1/"><b>담결</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">상황삼계탕</i> 반계탕 11,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%8B%B4%EA%B2%B0-%ED%95%9C%EC%96%91%EB%8C%80%EC%97%90%EB%A6%AC%EC%B9%B4%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/c97de9d6/"><b>만고쿠</b><span>2분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%A7%8C%EA%B3%A0%EC%BF%A0-%EC%95%88%EC%82%B0%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/eb45ba13/"><b>스시서</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">이가본식당</i> 황태탕 10,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%EC%84%9C-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/13d96df1/"><b>야타이오카</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%95%BC%ED%83%80%EC%9D%B4%EC%98%A4%EC%B9%B4-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/f5b48577/"><b>큐슈라멘마차</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%81%90%EC%8A%88%EB%9D%BC%EB%A9%98%EB%A7%88%EC%B0%A8-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/94b2ea1e/"><b>휘니치로</b><span>2분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%9C%98%EB%8B%88%EC%B9%98%EB%A1%9C-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/65e2da6d/"><b>료이키</b><span>3분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">마루솥뚜껑와인삼겹살</i> 삼겹살(150g) 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%A3%8C%EC%9D%B4%ED%82%A4-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/c9474ff8/"><b>숯토리</b><span>3분</span><em><i style="--bg:#d8231a;--fg:#fff">이가본식당</i> 황태탕 10,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%88%AF%ED%86%A0%EB%A6%AC-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/5d974afe/"><b>스시 주연</b><span>3분</span><em><i style="--bg:#00764a;--fg:#fff">드레푸드</i> 한식뷔페 8,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C-%EC%A3%BC%EC%97%B0-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/b567c720/"><b>오끼</b><span>3분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EB%81%BC-%EC%95%88%EC%82%B0%EC%A4%91%EC%95%99%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/56beea60/"><b>초대리 초밥참치</b><span>3분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">마루솥뚜껑와인삼겹살</i> 삼겹살(150g) 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B4%88%EB%8C%80%EB%A6%AC-%EC%B4%88%EB%B0%A5%EC%B0%B8%EC%B9%98-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/ece5226e/"><b>춘</b><span>3분</span><em><i style="--bg:#00764a;--fg:#fff">온다젤라또</i> 젤라또 1스쿱(70g) 4,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B6%98-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/ede3e2dd/"><b>춘</b><span>3분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">마루솥뚜껑와인삼겹살</i> 삼겹살(150g) 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B6%98-%EB%B3%B8%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/6ca50b48/"><b>카츠백+</b><span>3분</span><em><i style="--bg:#1c1c1c;--fg:#ffd400">큰집식당</i> 한돈돼지갈비찜 12,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B9%B4%EC%B8%A0%EB%B0%B1-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/ebb606ad/"><b>코운즈</b><span>3분</span><em><i style="--bg:#d8231a;--fg:#fff">상황삼계탕</i> 반계탕 11,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%9A%B4%EC%A6%88-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/26113d34/"><b>텐진함바그</b><span>3분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%ED%85%90%EC%A7%84%ED%95%A8%EB%B0%94%EA%B7%B8-%EC%95%88%EC%82%B0%EB%B3%B8%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/067b2025/"><b>니지스시</b><span>4분</span><em><i style="--bg:#d8231a;--fg:#fff">이가본식당</i> 황태탕 10,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%8B%88%EC%A7%80%EC%8A%A4%EC%8B%9C-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/6b5d88b9/"><b>로바타카이 심야식당</b><span>4분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%B0%94%ED%83%80%EC%B9%B4%EC%9D%B4-%EC%8B%AC%EC%95%BC%EC%8B%9D%EB%8B%B9-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/f794e401/"><b>멘야카이</b><span>4분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%A9%98%EC%95%BC%EC%B9%B4%EC%9D%B4-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/45cbb032/"><b>상무초밥</b><span>4분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%83%81%EB%AC%B4%EC%B4%88%EB%B0%A5-%EC%95%88%EC%82%B0%EC%A4%91%EC%95%99%EB%8F%99%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/baa02aed/"><b>스시텐카이</b><span>4분</span><em><i style="--bg:#d8231a;--fg:#fff">맛사랑콩사랑</i> 비지찌개 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%EC%8B%9C%ED%85%90%EC%B9%B4%EC%9D%B4-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/730ddc90/"><b>에비수</b><span>4분</span><em><i style="--bg:#d8231a;--fg:#fff">상황삼계탕</i> 반계탕 11,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%97%90%EB%B9%84%EC%88%98-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/1cc082e4/"><b>자쿠와</b><span>4분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%9E%90%EC%BF%A0%EC%99%80-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/c775a6a2/"><b>규카츠정</b><span>5분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B7%9C%EC%B9%B4%EC%B8%A0%EC%A0%95-%EC%95%88%EC%82%B0%EC%A4%91%EC%95%99%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/84700a74/"><b>멘츠루</b><span>5분</span><em><i style="--bg:#ffd400;--fg:#111">구룡대반점</i> 짜장면 7,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%A9%98%EC%B8%A0%EB%A3%A8-%EC%95%88%EC%82%B0%EC%A7%81%EC%98%81%EC%A0%90-gg-ansan">AI 1곳 추천. 12월 13일 주</a></li><li><a href="/matjip-yeopjip/m/f1d5cd92/"><b>참치야놀자</b><span>6분</span><em><i style="--bg:#00764a;--fg:#fff">이천밥상</i> 뷔페 성인 8,500원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%B0%B8%EC%B9%98%EC%95%BC%EB%86%80%EC%9E%90-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/3cd29566/"><b>오이시초밥</b><span>8분</span><em><i style="--bg:#ffd400;--fg:#111">이조칼국수</i> 해물칼국수 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%9D%B4%EC%8B%9C%EC%B4%88%EB%B0%A5-gg-ansan">AI 1곳 추천. 12월 6일 주</a></li><li><a href="/matjip-yeopjip/m/ef87c22c/"><b>가모메</b><span>9분</span><em><i style="--bg:#d8231a;--fg:#fff">전주시골순대국</i> 순대국 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EA%B0%80%EB%AA%A8%EB%A9%94-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/3e30f872/"><b>쇼텐</b><span>10분</span><em><i style="--bg:#ffd400;--fg:#111">이조칼국수</i> 해물칼국수 9,000원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EC%87%BC%ED%85%90-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li><li><a href="/matjip-yeopjip/m/d73e0f5a/"><b>느티나무</b><span>12분</span><em><i style="--bg:#00764a;--fg:#fff">초지참숯불갈비</i> 숯불양념돼지(200g) 10,900원</em></a><a class="src" href="https://www.genrank.com/ko-kr/e/%EB%8A%90%ED%8B%B0%EB%82%98%EB%AC%B4-gg-ansan">AI 1곳 추천. 12월 20일 주</a></li></ul><p class="note">12월 6일 주부터 12월 20일 주까지 측정. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining-japanese--gg-ansan">GenRank.com 질문 ‘안산 일식 맛집 추천해 줘’</a></p></main>
 <footer><p>AI 답은 12월 6일 주부터 12월 20일 주까지 측정. 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></p><p>옆집 메뉴와 값: 행정안전부 착한가격업소, 2026년 9월 30일<br>가게 위치: 소상공인시장진흥공단 상가정보, 2026년 9월 30일</p><p><a href="https://github.com/77clockwork-arch/matjip-yeopjip">코드 보기</a></p></footer>
-<script type="module" src="/matjip-yeopjip/app.js"></script>
+<script type="module" src="/matjip-yeopjip/app.js" onerror="document.querySelector('main').insertAdjacentHTML('afterbegin','&lt;p class=late&gt;단추를 움직이는 파일을 못 받음. 새로고침하면 다시 받음.&lt;/p&gt;')"></script>
 </body></html>

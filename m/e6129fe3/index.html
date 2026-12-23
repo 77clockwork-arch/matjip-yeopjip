@@ -3,10 +3,142 @@
 <title>용산 물고기주택 웨이팅 길 때 갈 옆집 3곳 | 맛집옆집</title><meta name="description" content="용산 물고기주택 줄 대신 걸어서 4분 맛사랑 쭈꾸미 비빔밥 10,000원, 걸어서 5분 용산풍천숯불민물장어 손칼국수 5,500원, 걸어서 6분 화로가 돌솥비빔밥 10,000원"><link rel="canonical" href="https://77clockwork-arch.github.io/matjip-yeopjip/m/e6129fe3/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="맛집옆집"><meta property="og:title" content="용산 물고기주택 웨이팅 길 때 갈 옆집 3곳 | 맛집옆집"><meta property="og:description" content="용산 물고기주택 줄 대신 걸어서 4분 맛사랑 쭈꾸미 비빔밥 10,000원, 걸어서 5분 용산풍천숯불민물장어 손칼국수 5,500원, 걸어서 6분 화로가 돌솥비빔밥 10,000원"><meta property="og:url" content="https://77clockwork-arch.github.io/matjip-yeopjip/m/e6129fe3/"><meta property="og:image" content="https://77clockwork-arch.github.io/matjip-yeopjip/og/m/e6129fe3.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/matjip-yeopjip/icon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap"><link rel="stylesheet" href="/matjip-yeopjip/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
+   크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
+   여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
+   누르는 곳은 높이 44 이상. 그림자, 둥근 모서리, 아이콘 없음 */
+:root { --ink: #111; --gray: #5c5c5a; --red: #d0021b; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { max-width: 1040px; margin: 0 auto; padding: 0 16px 56px; background: #fff; color: var(--ink); font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+h1, h2, h3, .logo, dt, dd, #gain, .go, .rows b, .rows span, #mine b, .way { font-family: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 400; }
+h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; }
+h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray); }
+h2 { font-size: 26px; line-height: 1.25; }
+h2.small { font-size: 20px; }
+main > section { margin-top: 48px; }
+.two > section + section { margin-top: 20px; }
+main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.logo { font-size: 22px; text-decoration: none; }
+.logo span { color: #6e6e6c; }
+nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
+.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub a { margin-right: 6px; font-size: inherit; }
+.note { margin-top: 12px; font-size: 14px; color: var(--gray); }
+.late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
+
+/* 길 그림. 화면 끝에서 끝까지 */
+#street { margin: 8px -16px 0; }
+#street svg { display: block; width: 100%; height: auto; }
+.sign text { font-family: "Do Hyeon", sans-serif; }
+.len text, .fact text { font: 700 12.5px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.wait { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.wait output { font: 400 22px "Do Hyeon", sans-serif; }
+#wait { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 56px; padding-top: 32px; background: none; cursor: grab; }
+#wait::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }
+#wait::-moz-range-track { height: 4px; background: var(--ink); }
+/* 손잡이는 줄 끝에 선 사람 */
+#wait::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 46px; margin-top: -38px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#wait::-moz-range-thumb { width: 32px; height: 46px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 46'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Cpath d='M8 33V23a8 8 0 0 1 16 0v10h-3v13h-4V34h-2v12h-4V33z'/%3E%3C/svg%3E") center/contain no-repeat; }
+#gain { font-size: 46px; line-height: 1.15; color: var(--red); }
+#clock { display: flex; flex-wrap: wrap; gap: 0 16px; }
+#clock span { color: var(--gray); }
+#clock + .act { margin-top: 12px; }
+
+/* 차림표. 간판 하나에 메뉴와 값 */
+.board { list-style: none; margin-top: 14px; }
+.board li { border: 2px solid var(--ink); margin-bottom: 20px; padding: 0 12px 12px; }
+.board h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 -12px 8px; padding: 0 12px; background: var(--bg); color: var(--fg); border-bottom: 2px solid var(--ink); font-size: 28px; line-height: 1.15; }
+.board h3 button { flex: 1; min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.board h3 span { flex: none; margin-left: 12px; }
+.board dl { padding-top: 6px; }
+.board dl div { display: flex; align-items: baseline; font-size: 22px; line-height: 1.5; }
+.board dl div::before { content: ""; order: 1; flex: 1; min-width: 20px; margin: 0 8px; border-bottom: 2px dotted #8a8a88; }
+.board dd { order: 2; white-space: nowrap; }
+.tag { margin: 6px 0 12px; font-size: 14px; color: var(--gray); }
+.act { display: flex; flex-wrap: wrap; gap: 8px; }
+.note + .act { margin-top: 12px; }
+.act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act .point, .act .go { background: var(--ink); color: #fff; }
+.act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+.act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
+
+form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }
+form input::placeholder { color: #6b6b69; }
+
+/* 맛집 줄. 왼쪽 회색이 맛집, 색 간판이 옆집 */
+.rows { list-style: none; margin-top: 8px; }
+.rows li { border-bottom: 1px solid #cfcfcd; padding: 10px 0; }
+.rows li:not(.none) > a:first-child, .rows li > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.rows b, .rows span { font-size: 22px; line-height: 1.3; }
+.rows b small { font-size: 16px; color: var(--gray); }
+.rows em { grid-column: 1 / -1; font-style: normal; }
+.rows i { display: inline-block; margin-right: 4px; padding: 1px 7px 0; background: var(--bg); color: var(--fg); font: 400 17px/1.5 "Do Hyeon", sans-serif; }
+.src { font-size: 14px; color: var(--gray); }
+.rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
+.rows .none { color: var(--gray); }
+.seen { margin-top: 6px; color: var(--gray); }
+.seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
+.kinds a { margin: 0 18px 0 0; }
+.kinds [aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+
+#mine b { font-size: 26px; }
+.fact p { margin-top: 10px; }
+.fact svg { display: block; width: 100%; max-width: 480px; margin-top: 10px; }
+.areas { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.areas a { padding: 10px 0; }
+.areas small { font-size: 14px; color: var(--gray); }
+#areas h3 { margin-top: 18px; font-size: 20px; }
+.said dl { margin-top: 8px; }
+.said dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.said dt { color: var(--gray); }
+.said dt, .said dd { font-family: inherit; }
+.said dd small { display: block; font-size: 14px; color: var(--gray); }
+.times { margin-top: 8px; }
+.times div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.times dt { font-size: 26px; line-height: 1.2; }
+.times dd { font-family: inherit; }
+.times q { display: block; quotes: "“" "”"; }
+.plain { padding-left: 18px; margin: 6px 0 28px; }
+.plain li { padding: 3px 0; }
+footer { margin-top: 56px; padding-top: 14px; border-top: 3px solid var(--ink); font-size: 14px; color: var(--gray); }
+footer p { margin-bottom: 8px; }
+
+/* 옆집 쪽을 가리키는 간판. 맞는 쪽을 보면 화면 전체가 간판 색으로 켜진다 */
+.point, .way button { -webkit-tap-highlight-color: transparent; }      /* 누른 자국이 새로 열린 화면 위에 남지 않게 */
+.way { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 16px 20px 24px; overflow: hidden; text-align: center; font-size: 22px; line-height: 1.25; background: #fff; color: var(--ink); }
+.way[open] { display: flex; flex-direction: column; align-items: center; }
+.way form { align-self: flex-end; }
+.way form button { min-width: 64px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; }
+.way h2 { font-size: 44px; line-height: 1.1; }
+.way svg { flex: 1; min-height: 0; width: min(76vw, 340px); margin: 8px 0; fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
+.way .min { font-size: 64px; line-height: 1; }
+.way .hint { min-height: 1.3em; margin: 6px 0 12px; }
+.way .act { width: 100%; max-width: 420px; }
+.way .act > * { flex: 1; min-height: 54px; font: 400 20px "Do Hyeon", sans-serif; }
+.way.on { background: var(--bg); color: var(--fg); }
+.way.on svg { fill: var(--fg); stroke: var(--fg); }
+
+@media (min-width: 900px) {
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .two > section { margin-top: 24px; }
+  #street { margin-inline: 0; }
+  h1 { font-size: 54px; }
+}
+</style>
 </head><body data-week="2026-12-20">
 <header><a class="logo" href="/matjip-yeopjip/"><span>맛집</span>옆집</a><nav><a href="/matjip-yeopjip/#areas">동네</a><a href="/matjip-yeopjip/how/">고르는 법</a></nav></header>
-<main><div class="two"><section>
+<main><noscript><p class="late">자바스크립트 꺼짐. 동네 목록과 길찾기는 됨. 이름 찾기와 나침반은 안 됨.</p></noscript><div class="two"><section>
 <h1>물고기주택<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub"><a href="/matjip-yeopjip/a/seoul-yongsan/">용산</a> <a href="/matjip-yeopjip/a/seoul-yongsan/japanese/">일식</a> <a class="src" href="https://www.genrank.com/ko-kr/e/%EB%AC%BC%EA%B3%A0%EA%B8%B0%EC%A3%BC%ED%83%9D-seoul-yongsan">AI 1곳 추천. 12월 20일 주</a></p>
 <figure id="street"><svg viewBox="0 47 390 185" role="img" aria-label="물고기주택 줄 30분, 맛사랑까지 걸어서 4분"><defs><path id="p0" d="M0 -23a3.6 3.6 0 1 0 .01 0M-4 -7V-11a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p1" d="M0 -26a3.6 3.6 0 1 0 .01 0M-4 -7V-14a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p2" d="M0 -29a3.6 3.6 0 1 0 .01 0M-4 -7V-17a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/></defs>
 <g fill="#f1f1ef"><rect x="78" y="104" width="46" height="74"/><rect x="127" y="131" width="37" height="47"/><rect x="167" y="109" width="41" height="69"/><rect x="211" y="112" width="25" height="66"/><rect x="239" y="130" width="27" height="48"/><rect x="270" y="139" width="24" height="39"/><rect x="296" y="105" width="37" height="73"/><rect x="336" y="94" width="29" height="84"/><rect x="369" y="92" width="43" height="86"/></g>
@@ -30,5 +162,5 @@
 <p class="note">출처: <a href="https://www.genrank.com/ko-kr/e/%EB%AC%BC%EA%B3%A0%EA%B8%B0%EC%A3%BC%ED%83%9D-seoul-yongsan">GenRank.com 물고기주택</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining-japanese--seoul-yongsan">질문 ‘용산 일식 맛집 추천해 줘’</a></p></section></main>
 <footer><p>AI 답은 12월 6일 주부터 12월 20일 주까지 측정. 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></p><p>옆집 메뉴와 값: 행정안전부 착한가격업소, 2026년 9월 30일<br>가게 위치: 소상공인시장진흥공단 상가정보, 2026년 9월 30일</p><p><a href="https://github.com/77clockwork-arch/matjip-yeopjip">코드 보기</a></p></footer>
 <script type="application/json" id="data">{"house":"물고기주택","at":[37.53143,126.97166],"price":0,"next":[{"id":"06733455","name":"맛사랑","at":[37.53084,126.97006],"walk":4,"menu":"쭈꾸미 비빔밥","price":10000},{"id":"714db582","name":"용산풍천숯불민물장어","at":[37.53125,126.96899],"walk":5,"menu":"손칼국수","price":5500},{"id":"c22b11d3","name":"화로가","at":[37.53053,126.9686],"walk":6,"menu":"돌솥비빔밥","price":10000}]}</script>
-<script type="module" src="/matjip-yeopjip/app.js"></script>
+<script type="module" src="/matjip-yeopjip/app.js" onerror="document.querySelector('main').insertAdjacentHTML('afterbegin','&lt;p class=late&gt;단추를 움직이는 파일을 못 받음. 새로고침하면 다시 받음.&lt;/p&gt;')"></script>
 </body></html>
