@@ -10,6 +10,8 @@ const SAY = {
   denied: '위치 권한 꺼짐. 이름이나 동네로 찾기',
   lost: '내 자리를 못 찾음. 다시 누르기',
   unable: '위치를 못 쓰는 브라우저. 이름이나 동네로 찾기',
+  shut: '카메라 권한 꺼짐. 화살표로 보기',
+  blind: '카메라를 못 켬. 화살표로 보기',
   late: week => `이번 주 AI 답을 아직 못 받음. ${+week.slice(5, 7)}월 ${+week.slice(8)}일 주 답으로 보여 줌.`,
 };
 
@@ -23,16 +25,20 @@ const span = min => min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min
 const meters = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
 const walk = (a, b) => Math.max(1, Math.ceil(meters(a, b) * 1.3 / 67));
 const bearing = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
-// 휴대폰을 눕히면 위쪽이, 세우면 뒷면이 보는 쪽. 세운 채로는 alpha 혼자 흔들린다
-const facing = ({ alpha, beta, gamma }) => { const [a, b, g] = [alpha, beta, gamma].map(v => v * Math.PI / 180); return Math.abs(b) < 1 ? -alpha : Math.atan2(-Math.cos(a) * Math.sin(g) - Math.sin(a) * Math.sin(b) * Math.cos(g), Math.cos(a) * Math.sin(b) * Math.cos(g) - Math.sin(a) * Math.sin(g)) * 180 / Math.PI; };
+// 휴대폰을 눕히면 화면 위쪽이, 세우면 뒷면이 보는 쪽. 세운 채로는 alpha 혼자 흔들린다
+const facing = e => {
+  const { sin, cos, PI } = Math, turn = screen.orientation?.angle ?? 0, [a, b, g] = [e.alpha, e.beta, e.gamma].map(v => v * PI / 180), flat = cos(b) * cos(g);
+  const head = e.webkitCompassHeading != null ? e.webkitCompassHeading + turn : !e.absolute || e.alpha === null ? null : flat > .55 ? turn - e.alpha : Math.atan2(-cos(a) * sin(g) - sin(a) * sin(b) * cos(g), cos(a) * sin(b) * cos(g) - sin(a) * sin(g)) * 180 / PI;
+  return [head, Math.asin(-flat) * 180 / PI];      // 보는 쪽, 뒷면이 위를 보는 정도
+};
 const turned = deg => (deg % 360 + 540) % 360 - 180;
 const ahead = (a, on) => Math.abs(a) < (on ? 25 : 15);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
 // 휴대폰이 보는 쪽을 알려 준다. 끄는 함수를 돌려준다. 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
 const compass = tell => {
-  let head = null; const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  let head = null, up = 0; const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const turn = e => {
-    let h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? facing(e) : null); if (h === null) return;
-    h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; tell(head);      // 떨림을 줄여 따라간다
+    const [h, u] = facing(e); if (h === null) return;
+    head = head === null ? h - 9 : head + turned(h - 9 - head) * .3; up += (u - up) * .3; tell(head, up);      // 떨림을 줄여 따라간다
   };
   addEventListener(kind, turn); return () => removeEventListener(kind, turn);
 };
@@ -87,9 +93,10 @@ if ($('#data')) {
 // 휴대폰을 돌리면 옆집 쪽으로 도는 간판. 맞는 쪽을 보면 화면이 간판 색으로 켜진다
 async function point(list, i, from, place, sample) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
-  let head = null, real = false, here = from, live = false, on = false, off = () => {};
+  let head = null, up = 0, real = false, here = from, live = false, on = false, view = null, off = () => {};
   const show = () => {
     const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (ahead(a, on) || near);
+    if (view) hang(a);
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null && matchMedia('(hover:hover) and (pointer:fine)').matches ? '마우스를 좌우로 옮기면 돌아감' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
@@ -97,21 +104,38 @@ async function point(list, i, from, place, sample) {
     if (face && !on) navigator.vibrate?.(60);
     on = face; d.classList.toggle('on', face);
   };
+  // 휴대폰 카메라는 세로로 66도쯤 담는다. 그 자로 재어 이름을 간판으로 옆집 쪽에 건다. 화면 밖이면 그쪽 끝에 걸린다
+  const hang = a => {
+    const sign = d.querySelector('h2'), f = d.clientHeight * .77, edge = d.clientWidth / 2 - 12, tan = v => Math.tan(v * Math.PI / 180), within = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+    const x = within(Math.abs(a) < 80 ? tan(a) * f : a * 99, -edge, edge), y = within(d.clientHeight / 2 + tan(up) * f, sign.offsetHeight + 8, d.querySelector('h2 + p').offsetTop - 8);
+    sign.style.translate = `calc(${x}px - 50%) calc(${y}px - 100%)`;
+  };
+  // 거리는 회색, 옆집 간판만 색. 카메라 화면은 저장하지도 보내지도 않고, 닫거나 다른 앱으로 가면 끈다
+  const dark = () => { view?.srcObject.getTracks().forEach(t => t.stop()); view = null; };
+  const look = async b => {
+    b.disabled = true; let s;
+    try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch (e) { b.textContent = e.name === 'NotAllowedError' ? SAY.shut : SAY.blind; return; }
+    view = Object.assign(document.createElement('video'), { srcObject: s, muted: true, playsInline: true }); if (d.open) fill(); else dark();
+  };
+  const leave = () => { if (document.hidden && view) { dark(); fill(); } };
   const fill = () => {
-    const n = list[i], [bg, fg] = tone(n.menu); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
-    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p>${arrow}<p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
+    const n = list[i], name = short(n.name), [bg, fg] = tone(n.menu); d.classList.toggle('cam', !!view); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
+    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2 style="--rows:${Math.ceil(name.length / Math.ceil(name.length / 8))}">${esc(name)}</h2><p>${esc(n.menu)} ${won(n.price)}</p>${arrow}<p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><button type="button" class="see">${view ? '화살표로 보기' : '카메라로 보기'}</button><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
+    if (view) { d.prepend(view); view.play().catch(() => {}); }      // 자리를 옮기면 멈추므로 다시 튼다
+    d.querySelector('.see').onclick = e => { if (!view) return look(e.target); dark(); fill(); };
     if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
     show();
   };
   d.onpointermove = e => { if (e.pointerType === 'mouse' && !real) { head = (e.clientX / innerWidth - .5) * 360; show(); } };      // 나침반이 없는 컴퓨터에서는 마우스로 돌려 본다
-  d.onclose = () => { off(); d.remove(); };
+  d.onclose = () => { off(); dark(); d.remove(); };
   fill(); d.showModal();
   try { if (await window.DeviceOrientationEvent?.requestPermission?.() === 'denied') return; } catch { return; }
   if (!d.isConnected) return;
-  const stop = compass(h => { real = true; head = h; show(); });
+  const stop = compass((h, u) => { real = true; head = h; up = u; d.classList.toggle('can', !!navigator.mediaDevices); show(); });      // 카메라 단추는 나침반이 있는 휴대폰에만 나온다
+  document.addEventListener('visibilitychange', leave);
   // 멀리서 미리 볼 때는 맛집 앞에 선 것으로 친다
   const watch = sample ? undefined : navigator.geolocation?.watchPosition(p => { const at = [p.coords.latitude, p.coords.longitude]; if (meters(at, from) > 2000) return; here = at; live = true; show(); }, () => {}, { enableHighAccuracy: true });
-  off = () => { stop(); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
+  off = () => { stop(); document.removeEventListener('visibilitychange', leave); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
 }
 
 // 이름으로 찾기, 내 자리에서 찾기
