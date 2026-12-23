@@ -84,7 +84,8 @@ async function point(list, i, from, place) {
   try { if (await window.DeviceOrientationEvent?.requestPermission?.() === 'denied') return; } catch { return; }
   if (!d.isConnected) return;
   addEventListener(kind, turn);
-  const watch = navigator.geolocation?.watchPosition(p => { here = [p.coords.latitude, p.coords.longitude]; live = true; show(); }, () => {}, { enableHighAccuracy: true });
+  // 멀리서 미리 볼 때는 맛집 앞에 선 것으로 친다
+  const watch = navigator.geolocation?.watchPosition(p => { const at = [p.coords.latitude, p.coords.longitude]; if (meters(at, from) > 2000) return; here = at; live = true; show(); }, () => {}, { enableHighAccuracy: true });
   off = () => { removeEventListener(kind, turn); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
 }
 
