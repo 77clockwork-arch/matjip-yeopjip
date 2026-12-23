@@ -14,12 +14,14 @@ const face = (w, off, beta = 0) => {
 const lit = $ => `단추 ${$('.at .point').matches('.on') ? '켜짐' : '꺼짐'}`;
 const turn = async (w, $, off, beta) => { $('.at .point').click(); await sleep(50); face(w, off, beta); return ['h2', '.min', '.hint'].map(s => $(`.way ${s}`).textContent).join(' ') + (w.asked ? ' 위치를 물음' : ''); };
 // 지어낸 거리를 비추는 카메라. 글자를 주면 그 까닭으로 못 켠다
-const camera = async (w, $, off, no) => {
+const cast = (w, no) => {
   const c = Object.assign(w.document.createElement('canvas'), { width: 720, height: 1280 }), g = c.getContext('2d');
   const paint = () => ['#7fb2e5', '#c96a4a', '#e0b04d', '#5a8f5a', '#a24b7b', '#666'].forEach((v, i) => { g.fillStyle = v; i ? i < 5 ? g.fillRect(i * 180 - 180, 380 + i * 37 % 90, 172, 520) : g.fillRect(0, 860, 720, 420) : g.fillRect(0, 0, 720, 1280); });
   paint(); const timer = setInterval(paint, 100), film = c.captureStream(10);
-  Object.defineProperty(w.navigator, 'mediaDevices', { value: { getUserMedia: async () => { if (no) throw new w.DOMException('', no); return film; } } });
-  await turn(w, $, off, 90); $('.see').click(); await sleep(300); face(w, off, 90); if (no) { clearInterval(timer); return $('.see').textContent; }
+  Object.defineProperty(w.navigator, 'mediaDevices', { value: { getUserMedia: async () => { if (no) throw new w.DOMException('', no); return film; } } }); return { film, stop: () => clearInterval(timer) };
+};
+const camera = async (w, $, off, no) => {
+  const { film, stop } = cast(w, no); await turn(w, $, off, 90); $('.see').click(); await sleep(300); face(w, off, 90); if (no) { stop(); return $('.see').textContent; }
   const s = $('.way h2').getBoundingClientRect(), x = Math.round((s.left + s.right) / 2 / $('.way').clientWidth * 100), gray = w.getComputedStyle($('.way video')).filter;
   return { film, text: `${$('.way .hint').textContent}, 간판은 왼쪽에서 ${x}%, 거리는 ${gray}` };
 };
@@ -44,11 +46,17 @@ const cases = [
   ['카메라 권한을 끔', /^카메라 권한 꺼짐/, (w, $) => camera(w, $, 0, 'NotAllowedError')],
   ['뒤쪽 카메라가 없음', /^카메라를 못 켬/, (w, $) => camera(w, $, 0, 'OverconstrainedError')],
   ['카메라로 옆집 쪽을 봄', /^이쪽, 간판은 왼쪽에서 50%, 거리는 grayscale\(1\)$/, async (w, $) => (await camera(w, $, 0)).text],
-  ['카메라로 옆집보다 오른쪽을 봄', /^왼쪽으로 돌기, 간판은 왼쪽에서 [0-9]%/, async (w, $) => (await camera(w, $, 60)).text],
+  ['카메라로 옆집보다 오른쪽을 봄', /^왼쪽으로 돌기, 간판은 왼쪽에서 [0-9]%/, async (w, $) => (await camera(w, $, 120)).text],
   ['긴 이름을 카메라로 보며 위아래로 기울임', /^간판 다 보임, 간판 다 보임$/, async (w, $) => { await camera(w, $, 0); $('.way h2').textContent = '가나다라마바사아자차카타파하'; $('.way h2').style.setProperty('--rows', 7); return [60, 120].map(beta => { face(w, 0, beta); const s = $('.way h2').getBoundingClientRect(); return `간판 ${s.top >= 0 && s.bottom <= $('.way h2 + p').getBoundingClientRect().top ? '다 보임' : '잘림'}`; }).join(', '); }],
   ['카메라로 보다가 닫음', /^카메라 꺼짐, 창 닫힘$/, async (w, $) => { const { film } = await camera(w, $, 0); $('.way form button').click(); for (let i = 0; i < 40 && $('.way'); i++) await sleep(50); return `${shut(film)}, 창 ${$('.way') ? '열림' : '닫힘'}`; }],
   ['카메라로 보다가 다른 앱으로 감', /^카메라 꺼짐, 화살표로 돌아옴$/, async (w, $) => { const { film } = await camera(w, $, 0); Object.defineProperty(w.document, 'hidden', { value: true }); w.document.dispatchEvent(new w.Event('visibilitychange')); return `${shut(film)}, ${$('.way video') ? '카메라 그대로' : '화살표로 돌아옴'}`; }],
-  ['카메라로 보며 다음 옆집을 누름', /^간판 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const was = $('.way h2').textContent; $('.way .more').click(); await sleep(200); return `간판 ${$('.way h2').textContent === was ? '그대로' : '바뀜'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
+  ['카메라로 보며 다음 옆집을 누름', /^간판 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const was = $('.way h2').textContent; $('.way .more').click(); face(w, 0, 90); await sleep(200); return `간판 ${$('.way h2').textContent === was ? '그대로' : '바뀜'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
+  ['카메라로 둘째 옆집 쪽을 봄', /^간판 3개, 둘째 집으로 바뀜, 이쪽, 왼쪽에서 50%, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const { at: [y, x], next } = JSON.parse($('#data').textContent), to = n => Math.atan2((n.at[1] - x) * Math.cos(y * Math.PI / 180), n.at[0] - y) * 180 / Math.PI; face(w, to(next[1]) - to(next[0]), 90); const s = $('.way h2').getBoundingClientRect(); return `간판 ${w.document.querySelectorAll('.way h2, .hung').length}개, ${$('.way .min').textContent === `${next[1].walk}분` ? '둘째 집으로 바뀜' : '그대로'}, ${$('.way .hint').textContent}, 왼쪽에서 ${Math.round((s.left + s.right) / 2 / $('.way').clientWidth * 100)}%, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
+  ['카메라로 보며 작은 간판을 누름', /^고른 집 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const b = $('.hung'), name = b.textContent; b.click(); face(w, 0, 90); await sleep(200); return `고른 집 ${$('.way h2').textContent === name ? '바뀜' : '그대로'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
+  ['옆집이 몰린 곳에서 카메라로 한 바퀴', /^간판 [4-6]개, 겹친 것 없음$/, async (w, $) => {
+    cast(w); $('#here').click(); for (let i = 0; i < 60 && !$('.way'); i++) await sleep(50); face(w, 0, 90); $('.see').click(); await sleep(300); let bad = 0; const signs = () => [...w.document.querySelectorAll('.way h2, .hung')];
+    for (let off = 0; off < 360; off += 5) { face(w, off, 90); const L = signs().map(s => s.getBoundingClientRect()).filter(r => r.right > 0 && r.left < 390).sort((a, b) => a.left - b.left); for (let i = 1; i < L.length; i++) if (L[i - 1].right - L[i].left > 1) bad++; }
+    return `간판 ${signs().length}개, 겹친 것 ${bad || '없음'}`; }, 0, at(37.5446, 127.0559)],
   ['홈 화면에 추가를 누름', /^단추 나옴, 물어봄, 단추 사라짐$/, (w, $) => { const e = new w.Event('beforeinstallprompt', { cancelable: true }), b = $('#keep'), was = b.hidden; let asked = false; e.prompt = () => { asked = true; }; w.dispatchEvent(e); const out = was && !b.hidden && e.defaultPrevented; b.click(); return `단추 ${out ? '나옴' : '안 나옴'}, ${asked ? '물어봄' : '안 물어봄'}, 단추 ${b.hidden ? '사라짐' : '남음'}`; }],
 ];
 const said = await Promise.all(cases.map(async ([name, want, act, ms, geo, get]) => {

@@ -134,14 +134,17 @@ footer p { margin-bottom: 8px; }
 .way .act > * { flex: 1; min-height: 54px; font: 400 20px "Do Hyeon", sans-serif; }
 .way.on { background: var(--bg); color: var(--fg); }
 .way.on svg { fill: var(--fg); stroke: var(--fg); }
-/* 카메라로 보기. 거리는 회색이고 색은 옆집 간판뿐. 맞는 쪽을 보면 아래 판도 간판 색으로 켜진다 */
+/* 카메라로 보기. 거리는 회색이고 색은 옆집 간판뿐. 보는 쪽의 집은 간판이 커지고 아래 판도 그 색으로 켜진다 */
 .way .see { display: none; flex: 1 0 100%; }
 .way.can .see { display: inline-flex; }
 .way video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
 .way.cam { padding: 0; }
 .way.cam form { position: relative; z-index: 1; margin-bottom: auto; background: #fff; color: var(--ink); }
 .way.cam > svg, .way.cam .far { display: none; }
-.way.cam h2 { position: absolute; left: 50%; top: 0; max-height: min(var(--rows) * 1em + 24px, 100% - 270px); padding: 10px 5px; font-size: 36px; text-wrap: balance; border: 2px solid var(--ink); background: var(--bg); color: var(--fg); writing-mode: vertical-lr; text-orientation: upright; word-break: break-all; }
+.way.cam h2, .hung { position: absolute; left: 50%; top: 0; }
+.hung { border: 0; background: none; cursor: pointer; }
+.way.cam h2, .hung b { max-height: min(var(--rows) * 1em + 24px, 100svh - 270px); padding: 10px 5px; font-size: 36px; text-wrap: balance; border: 2px solid var(--ink); background: var(--bg); color: var(--fg); writing-mode: vertical-lr; text-orientation: upright; word-break: break-all; }
+.hung b { display: block; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
 .way.cam > p { position: relative; width: 100%; max-width: none; margin: 0; padding: 0 16px; background: #fff; }
 .way.cam h2 + p { padding-top: 10px; }
 .way.cam .min { font-size: 40px; }
