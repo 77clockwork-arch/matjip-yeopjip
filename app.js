@@ -93,10 +93,15 @@ if ($('#data')) {
 // 휴대폰을 돌리면 옆집 쪽으로 도는 간판. 맞는 쪽을 보면 화면이 간판 색으로 켜진다
 async function point(list, i, from, place, sample) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
-  let head = null, up = 0, real = false, here = from, live = false, on = false, view = null, off = () => {};
+  let head = null, up = 0, real = false, here = from, live = false, on = false, view = null, met = !i, off = () => {};
   const show = () => {
+    // 카메라로 볼 때는 보는 쪽의 간판이 고른 집이 된다. 누르거나 넘겨서 고른 집은 한 번 마주 볼 때까지 바꾸지 않는다
+    if (view) {
+      const gap = list.map(n => Math.abs(turned(bearing(here, n.at) - (head ?? 0)))), j = gap.indexOf(Math.min(...gap));
+      met ||= j === i; if (met && gap[j] < 15 && gap[j] + 4 < gap[i]) { i = j; return fill(); }
+    }
     const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (ahead(a, on) || near);
-    if (view) hang(a);
+    if (view) hang();
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null && matchMedia('(hover:hover) and (pointer:fine)').matches ? '마우스를 좌우로 옮기면 돌아감' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
@@ -104,11 +109,15 @@ async function point(list, i, from, place, sample) {
     if (face && !on) navigator.vibrate?.(60);
     on = face; d.classList.toggle('on', face);
   };
-  // 휴대폰 카메라는 세로로 66도쯤 담는다. 그 자로 재어 이름을 간판으로 옆집 쪽에 건다. 화면 밖이면 그쪽 끝에 걸린다
-  const hang = a => {
-    const sign = d.querySelector('h2'), f = d.clientHeight * .77, edge = d.clientWidth / 2 - 12, tan = v => Math.tan(v * Math.PI / 180), within = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
-    const x = within(Math.abs(a) < 80 ? tan(a) * f : a * 99, -edge, edge), y = within(d.clientHeight / 2 + tan(up) * f, sign.offsetHeight + 8, d.querySelector('h2 + p').offsetTop - 8);
-    sign.style.translate = `calc(${x}px - 50%) calc(${y}px - 100%)`;
+  // 휴대폰 카메라는 세로로 66도쯤 담는다. 그 자로 재어 옆집마다 제 쪽에 간판을 건다. 고른 집이 화면 밖이면 그쪽 끝에 걸고, 겹치는 간판은 옆으로 비켜 건다
+  const hang = () => {
+    const f = d.clientHeight * .77, edge = d.clientWidth / 2 - 12, tan = v => Math.tan(v * Math.PI / 180), within = (v, lo, hi) => Math.max(lo, Math.min(v, hi)), floor = d.querySelector('h2 + p').offsetTop - 8, hung = [];
+    for (const sign of [d.querySelector('h2'), ...all('.hung').reverse()]) {
+      const a = turned(bearing(here, list[sign.dataset.i ?? i].at) - (head ?? 0)), w = sign.offsetWidth, gap = h => (h.w + w) / 2 + 4; let x = Math.abs(a) < 80 ? tan(a) * f : a * 99;
+      if (!hung.length) x = within(x, -edge, edge);
+      const aside = x < hung[0]?.x ? -1 : 1; for (let h; h = hung.find(h => Math.abs(x - h.x) < gap(h) - 1);) x = h.x + aside * gap(h);
+      hung.push({ x, w }); sign.style.translate = `calc(${x}px - 50%) calc(${within(d.clientHeight / 2 + tan(up) * f, sign.offsetHeight + 8, floor)}px - 100%)`;
+    }
   };
   // 거리는 회색, 옆집 간판만 색. 카메라 화면은 저장하지도 보내지도 않고, 닫거나 다른 앱으로 가면 끈다
   const dark = () => { view?.srcObject.getTracks().forEach(t => t.stop()); view = null; };
@@ -118,12 +127,15 @@ async function point(list, i, from, place, sample) {
     view = Object.assign(document.createElement('video'), { srcObject: s, muted: true, playsInline: true }); if (d.open) fill(); else dark();
   };
   const leave = () => { if (document.hidden && view) { dark(); fill(); } };
+  const rows = t => `--rows:${Math.ceil(t.length / Math.ceil(t.length / 8))}`;      // 간판 한 줄에 여덟 자까지
   const fill = () => {
-    const n = list[i], name = short(n.name), [bg, fg] = tone(n.menu); d.classList.toggle('cam', !!view); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
-    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2 style="--rows:${Math.ceil(name.length / Math.ceil(name.length / 8))}">${esc(name)}</h2><p>${esc(n.menu)} ${won(n.price)}</p>${arrow}<p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><button type="button" class="see">${view ? '화살표로 보기' : '카메라로 보기'}</button><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
-    if (view) { d.prepend(view); view.play().catch(() => {}); }      // 자리를 옮기면 멈추므로 다시 튼다
+    const n = list[i], name = short(n.name), [bg, fg] = tone(n.menu), rest = view ? list.map((o, j) => { const t = short(o.name), [b, c] = tone(o.menu); return j === i ? '' : `<button type="button" class="hung" data-i="${j}" aria-label="${esc(t)} ${o.walk}분"><b style="${rows(t)};--bg:${b};--fg:${c}">${esc(t)}</b></button>`; }).reverse().join('') : ''; d.classList.toggle('cam', !!view); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
+    for (const c of [...d.children]) if (c !== view) c.remove();      // 영상은 그대로 두어야 끊기지 않는다
+    d.insertAdjacentHTML('beforeend', `<form method="dialog"><button>닫기</button></form>${rest}<h2 style="${rows(name)}">${esc(name)}</h2><p>${esc(n.menu)} ${won(n.price)}</p>${arrow}<p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><button type="button" class="see">${view ? '화살표로 보기' : '카메라로 보기'}</button><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`);
+    if (view && !view.isConnected) { d.prepend(view); view.play().catch(() => {}); }
     d.querySelector('.see').onclick = e => { if (!view) return look(e.target); dark(); fill(); };
-    if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
+    all('.hung').forEach(b => b.onclick = () => { i = +b.dataset.i; met = false; fill(); });
+    if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; met = false; fill(); };
     show();
   };
   d.onpointermove = e => { if (e.pointerType === 'mouse' && !real) { head = (e.clientX / innerWidth - .5) * 360; show(); } };      // 나침반이 없는 컴퓨터에서는 마우스로 돌려 본다
@@ -180,4 +192,6 @@ if ($('#q')) {
   if (seen.get().length) $('#find').insertAdjacentHTML('afterend', `<p class="seen">지난번 본 집 ${seen.get().map(([id, name, min]) => `<a href="${url(`m/${id}/`)}">${esc(name)} ${min}분</a>`).join('')}</p>`);
   const L = went.get(), min = L.reduce((s, w) => s + w.min, 0), saved = L.reduce((s, w) => s + w.won, 0);
   if (L.length) $('#mine').innerHTML = `<b>${span(min)}</b>${saved ? ` 밥값도 <b>${won(saved)}</b> 덜 씀` : ''}`;
+  // 홈 화면에 놓을 수 있다고 브라우저가 알릴 때만 단추가 나온다
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#keep').hidden = false; $('#keep').onclick = () => { $('#keep').hidden = true; e.prompt(); }; });
 }
