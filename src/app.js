@@ -9,6 +9,9 @@ const span = min => min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min
 const meters = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
 const walk = (a, b) => Math.max(1, Math.ceil(meters(a, b) * 1.3 / 67));
 const bearing = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
+// 휴대폰을 눕히면 위쪽이, 세우면 뒷면이 보는 쪽. 세운 채로는 alpha 혼자 흔들린다
+const facing = ({ alpha, beta, gamma }) => { const [a, b, g] = [alpha, beta, gamma].map(v => v * Math.PI / 180); return Math.abs(b) < 1 ? -alpha : Math.atan2(-Math.cos(a) * Math.sin(g) - Math.sin(a) * Math.sin(b) * Math.cos(g), Math.cos(a) * Math.sin(b) * Math.cos(g) - Math.sin(a) * Math.sin(g)) * 180 / Math.PI; };
+const turned = deg => (deg % 360 + 540) % 360 - 180;
 const side = deg => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
 const spot = (name, at) => `${encodeURIComponent(name.replace(/[,/]/g, ' '))},${at}`;
 const credit = '<li class="none src">맛집 이름 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></li>';
@@ -57,7 +60,7 @@ async function point(list, i, from, place) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
   let head = null, here = from, live = false, on = false, off = () => {};
   const show = () => {
-    const n = list[i], a = ((bearing(here, n.at) - (head ?? 0)) % 360 + 540) % 360 - 180, near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < 15 || near);
+    const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < 15 || near);
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
@@ -73,8 +76,8 @@ async function point(list, i, from, place) {
   };
   const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const turn = e => {                            // 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
-    const h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? 360 - e.alpha : null);
-    if (h !== null) { head = h - 9 + (screen.orientation?.angle ?? 0); show(); }
+    let h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? facing(e) : null); if (h === null) return;
+    h += (screen.orientation?.angle ?? 0) - 9; head = head === null ? h : head + turned(h - head) * .3; show();      // 떨림을 줄여 따라간다
   };
   d.onclose = () => { off(); d.remove(); };
   fill(); d.showModal();
