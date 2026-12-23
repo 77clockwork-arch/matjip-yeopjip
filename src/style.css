@@ -101,7 +101,8 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 3px solid var(--ink); 
 footer p { margin-bottom: 8px; }
 
 /* 옆집 쪽을 가리키는 간판. 맞는 쪽을 보면 화면 전체가 간판 색으로 켜진다 */
-.way { -webkit-user-select: none; user-select: none; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 16px 20px 24px; overflow: hidden; text-align: center; font-size: 22px; line-height: 1.25; background: #fff; color: var(--ink); }
+.point, .way button { -webkit-tap-highlight-color: transparent; }      /* 누른 자국이 새로 열린 화면 위에 남지 않게 */
+.way { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 16px 20px 24px; overflow: hidden; text-align: center; font-size: 22px; line-height: 1.25; background: #fff; color: var(--ink); }
 .way[open] { display: flex; flex-direction: column; align-items: center; }
 .way form { align-self: flex-end; }
 .way form button { min-width: 64px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; }
