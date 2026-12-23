@@ -26,6 +26,9 @@ DISH = ('물냉면 비빔냉면 냉면 막국수 밀면 칼국수 수제비 잔�
 SAME = {'자장면': '짜장면', '돈까스': '돈가스', '돈카츠': '돈가스', '돈카쓰': '돈가스', '스시': '초밥', '쭈꾸미': '주꾸미', '순댓국': '순대국', '설농탕': '설렁탕', '라면': '라멘', '제육볶음': '제육', '아귀찜': '아구찜'}
 QUEUE = re.compile(r'웨이팅|(?<![가-힣])대기(?!\s*(?:공간|표|실|석|업|가능))|줄\s*(?:을|이)?\s*(?:서|선|설|길)|오픈런')
 CALM = re.compile(r'(?:웨이팅|대기|줄|오픈런)[^.\n]{0,14}(?:없|적은|적어|적고|짧|피하|피할|않|덜)|덜 붐|한산|지원|방식|여부|인기 (?:가게|식당|맛집|매장)|맛집들')
+CHECK = re.compile(r'(?:웨이팅|대기)(?:(?!있|길|긴|많|생기|생길|발생|잦)[^.]){0,30}(?:확인|참고)')      # 줄이 있다는 말이 아니라 확인해 보라는 말
+LONG = r'(?<!\d)(?!24)(?:\d{1,2}|한|두|세)\s?시간(?:\s?(?:반|30분))?|(?<!\d)\d{2,3}\s?분'
+MINUTES = re.compile(rf'(?:{LONG})[^.\n영숙]{{0,12}}(?:웨이팅|대기|기다|줄)|(?:웨이팅|대기|기다)[^.\n영숙]{{0,12}}(?:{LONG})')     # 몇 분 줄인지까지 적힌 문장
 TIP = re.compile(r'^\W*(?:방문\s*(?:전|팁|Tip)|팁|참고|주의|💡|📌|※|한 곳만|하나만|상황별|목적|혹시|원하|대부분|전체적)')
 MORE = re.compile(r'^(?:주소|위치|영업|시간|특징|메뉴|대표|가격|추천|포인트|예약|주차|전화|분위기|이유|비고|웨이팅|대기)')
 WON = re.compile(r'(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원|(\d{1,2}(?:\.\d)?)\s*(?:만\s*원?\s*)?(?:[~∼\-–]\s*\d{1,2}(?:\.\d)?\s*)?만\s*(?:(\d)\s*천\s*)?원')
@@ -75,11 +78,21 @@ def won(text):
     found = [int(a.replace(',', '')) if a else int(float(b)*10000) + int(c or 0)*1000 for a, b, c in WON.findall(text)]
     return [p for p in found if 5000 <= p <= 300000]
 
+def minutes(text):
+    """몇 분 줄인지. '한 시간 반 웨이팅' -> 90. 적혀 있지 않으면 None"""
+    m = MINUTES.search(text)
+    if not m: return None
+    n, hour, half = re.search(r'(\d+|한|두|세)\s?(?:(시간)\s?(반|30분)?|분)', m[0]).groups()
+    return ({'한': 1, '두': 2, '세': 3}.get(n) or int(n)) * (60 if hour else 1) + (30 if half else 0)
+
+best = lambda t: (minutes(t) is None, len(t))          # 몇 분인지 적힌 문장을 먼저, 그다음은 짧은 문장
+
 def queue(lines, name):
-    """줄 이야기가 담긴 가장 짧은 문장. 가게 이름과 '특징:' 같은 머리말은 뗀다."""
-    said = [re.sub(r'^[^:]{0,12}:\s*|^[\s,)·—-]+|[\s,(·]+$', '', t.replace(name, '').strip()) for s in lines for t in re.split(r'(?<=[다요음함됨임])[.!]?\s+(?=[^\s])|(?<=\.)\s+|\s\|\s', s)]
-    said = [t for t in said if QUEUE.search(t) and not CALM.search(t) and not TIP.search(t) and 8 <= len(t) <= 110]
-    return min(said, key=len) if said else ''
+    """줄 이야기가 담긴 문장 하나. 맨 앞의 가게 이름과 '특징:' 같은 머리말은 뗀다."""
+    head = re.compile(rf"^\W*{re.escape(name)}['’\"”)]*(?:(?:은|는|이|가|의|도)(?=\s))?")
+    said = [re.sub(r'^[^:]{0,14}:(?!\d)', '', head.sub('', t.strip())).strip(' ,(·)—-') for s in lines for t in re.split(r'(?<=[다요음함됨임])[.!]?\s+(?=[^\s])|(?<=\.)\s+|\s\|\s', s)]
+    said = [t for t in said if QUEUE.search(CHECK.sub('', t.replace(name, ''))) and not CALM.search(t) and not TIP.search(t) and 8 <= len(t) <= 110]     # 이름이 '줄서는반점'일 수 있다
+    return min(said, key=best) if said else ''
 
 def dishes(text):
     for a, b in SAME.items():
@@ -110,7 +123,7 @@ def facts(results, regions):
                 if q['question']['slug'] not in p['asks']: p['asks'].append(q['question']['slug'])
                 if (w := won(text)) and (not p['price'] or min(w) < p['price'][0]): p['price'] = [min(w), who]
                 w = queue(told[n], n); p['said'][0] += 1; p['said'][1] += bool(w)                     # 언급된 답, 그 가운데 줄 이야기가 있는 답
-                if w and (not p['queue'] or len(w) < len(p['queue'][0])): p['queue'] = [w, who]
+                if w and (not p['queue'] or best(w) < best(p['queue'][0])): p['queue'] = [w, who]
                 p['roads'] += [m for m in ROAD.findall(text.replace(n, ' ')) if m not in p['roads']]
                 p['dishes'] += [d for d in dishes(text) if d not in p['dishes']]
                 p['near'] += [m for m in NEAR.findall(text.replace(n, ' ')) if m not in p['near']]

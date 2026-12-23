@@ -80,6 +80,8 @@ form input::placeholder { color: #6b6b69; }
 .src { font-size: 14px; color: var(--gray); }
 .rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
 .rows .none { color: var(--gray); }
+.seen { margin-top: 6px; color: var(--gray); }
+.seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
 .kinds a { margin: 0 18px 0 0; }
 .kinds [aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
 
@@ -95,6 +97,11 @@ form input::placeholder { color: #6b6b69; }
 .said dt { color: var(--gray); }
 .said dt, .said dd { font-family: inherit; }
 .said dd small { display: block; font-size: 14px; color: var(--gray); }
+.times { margin-top: 8px; }
+.times div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #cfcfcd; }
+.times dt { font-size: 26px; line-height: 1.2; }
+.times dd { font-family: inherit; }
+.times q { display: block; quotes: "“" "”"; }
 .plain { padding-left: 18px; margin: 6px 0 28px; }
 .plain li { padding: 3px 0; }
 footer { margin-top: 56px; padding-top: 14px; border-top: 3px solid var(--ink); font-size: 14px; color: var(--gray); }

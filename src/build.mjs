@@ -13,7 +13,8 @@ const day = w => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`, week = w => `${day(w)
 const gen = { brand: h => `${GEN}e/${encodeURIComponent(h.slug)}`, area: a => `${GEN}c/places-dining/r/${a}`, ask: (leaf, a) => `${GEN}q/${leaf}--${a}`, all: `${GEN}c/places-dining` };
 const leaves = (h, slug) => Object.keys(LEAF).filter(k => h.asks.some(q => q === `${LEAF[k][1]}--${slug}`));
 const LEAF = { 한식: ['korean', 'places-dining-korean'], 중식: ['chinese', 'places-dining-chinese'], 일식: ['japanese', 'places-dining-japanese'], 양식: ['western', 'places-dining-western'] };
-const WAIT = 30;                                 // 기다릴 수 있는 시간으로 가장 많이 답한 값
+const WAIT = 30, start = h => h.wait ?? WAIT;     // AI 답에 몇 분인지 적혀 있으면 그 시간, 없으면 기다릴 수 있는 시간으로 가장 많이 답한 값
+const CSS = fs.readFileSync(path.join(ROOT, 'src/style.css'), 'utf8').replaceAll('\r', '');      // 페이지마다 넣어 첫 화면이 파일 하나로 뜬다
 const lead = c => c.menu.find(([n]) => !/곱빼기|\(대\)|특/.test(n)) ?? c.menu[0], mid = a => a.sort((x, y) => x - y)[a.length >> 1];
 const pages = [], cards = [];
 // 이름이 같은 가게가 여럿이면 동, 길 이름까지 붙여 제목이 겹치지 않게 한다
@@ -33,12 +34,14 @@ function page(url, { title, text, body, data, card, hide }) {
 <title>${esc(title)}</title><meta name="description" content="${esc(text)}">${hide ? '' : `<link rel="canonical" href="${SITE}${url}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="맛집옆집"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(text)}"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="${BASE}icon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap"><link rel="stylesheet" href="${BASE}style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
+<style>
+${CSS}</style>
 </head><body data-week="${D.week}">
 <header><a class="logo" href="${BASE}"><span>맛집</span>옆집</a><nav><a href="${BASE}#areas">동네</a><a href="${BASE}how/">고르는 법</a></nav></header>
-<main>${stuck}${body}</main>
+<main>${stuck}<noscript><p class="late">자바스크립트 꺼짐. 동네 목록과 길찾기는 됨. 이름 찾기와 나침반은 안 됨.</p></noscript>${body}</main>
 <footer><p>AI 답은 ${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com</a></p><p>옆집 메뉴와 값: 행정안전부 착한가격업소, ${LIST}<br>가게 위치: 소상공인시장진흥공단 상가정보, ${LIST}</p><p><a href="https://github.com/77clockwork-arch/matjip-yeopjip">코드 보기</a></p></footer>
-${data ? `<script type="application/json" id="data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}<script type="module" src="${BASE}app.js"></script>
+${data ? `<script type="application/json" id="data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}<script type="module" src="${BASE}app.js" onerror="document.querySelector('main').insertAdjacentHTML('afterbegin','&lt;p class=late&gt;단추를 움직이는 파일을 못 받음. 새로고침하면 다시 받음.&lt;/p&gt;')"></script>
 </body></html>`);
 }
 
@@ -62,10 +65,10 @@ function matjip(h) {
   page(`m/${h.id}/`, {
     title: `${houseTitle(h)} 웨이팅 길 때 갈 옆집 ${next.length}곳 | 맛집옆집`,
     text: `${a.name} ${name} 줄 대신 ${next.map(({ c, walk }) => `걸어서 ${walk}분 ${short(c.name)} ${lead(c)[0]} ${won(lead(c)[1])}`).join(', ')}`,
-    data: data(h), card: card(h, WAIT),
+    data: data(h), card: card(h, start(h)),
     body: `<div class="two"><section>
 <h1>${esc(name)}<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub"><a href="${BASE}a/${a.slug}/">${esc(a.name)}</a> ${kinds.map(k => `<a href="${BASE}a/${a.slug}/${LEAF[k][0]}/">${k}</a>`).join(' ')} ${source(h)}</p>
-${widget(h, WAIT)}</section>
+${widget(h, start(h))}</section>
 <section><h2>걸어서 갈 옆집</h2><ol class="board">${next.map(({ c, walk, same }, i) => `<li ${paint(c)}${i ? '' : ' class="on"'}><h3><button type="button">${esc(c.name)}</button><span>${walk}분</span></h3>${menu(c)}<p class="tag">${[same ? `${name}처럼 ${same}` : '', c.old ? '백년가게' : '', c.ai ? `AI ${c.ai}곳 추천` : 'AI 추천 없음', `${c.dong} ${c.road}`].filter(Boolean).map(esc).join(', ')}</p><p class="act"><button type="button" class="point">이 집 쪽 가리키기</button>${maps(h, c)}<button type="button" class="went">여기로 감</button></p></li>`).join('')}</ol>
 <p class="note">값은 ${LIST} 명단 기준. 오늘 영업은 지도에서 확인.</p><p class="act"><button type="button" id="share" class="go">일행에게 보내기</button></p></section></div>
 <section class="said"><h2>AI 답에 나온 ${esc(name)}</h2><dl>
@@ -121,6 +124,8 @@ const lone = [...beside.keys()].filter(id => cheap.get(id).ai).length, per = ([n
 const cost = [mid(H.filter(h => h.price).map(h => h.price[0])), mid(H.filter(h => h.price).map(h => lead(cheap.get(h.next[0].id))[1]))];
 const steps = D.crowd.map((v, i) => [`AI ${i + 1}곳${i === 4 ? '+' : ''}`, per(v)]);
 const fact = `${crowd(steps)}<p>AI 답에 줄 이야기가 있는 식당: AI 1곳만 추천하면 100곳 중 ${per(D.crowd[0])}곳, 5곳 이상 추천하면 ${per(D.crowd[4])}곳. 언급 한 번마다 세어도 ${each(D.crowd[0])}%에서 ${each(D.crowd[4])}%로 늘어남.</p><p>줄 이야기가 있는 식당 ${num(busy[0])}곳 중 ${num(busy[1])}곳은 걸어서 10분 안에 옆집 있음. AI에게 물어서는 안 나옴: 옆집 ${num(beside.size)}곳 중 AI가 추천한 집은 ${lone}곳.</p><p>한 끼 값은 AI 답에 ${won(cost[0])}, 그 옆집은 ${won(cost[1])}. 가운데 값으로 비교.</p><p class="note">AI 답 ${num(D.answers)}개를 식당과 주마다 셈. ${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p>`;
+const span = min => min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ''}`;
+const times = `<h2>AI가 줄 선다고 한 ${num(D.lined)}곳, 몇 분인지 적힌 곳은 ${D.timed.length ? `${D.timed.length}곳` : '없음'}</h2><p>그래서 ‘예상 대기’는 줄 끝에서 보고 밀기</p><dl class="times">${D.timed.slice(0, 6).map(([min, name, a, slug, text, who, w]) => `<div><dt>${span(min)}</dt><dd>${esc(areas.get(a).name)} ${esc(name)}<q>${esc(text)}</q><a class="src" href="${gen.brand({ slug })}">${who}, ${week(w)}</a></dd></div>`).join('')}</dl>`;
 const group = [['서울', /^seoul/], ['경기, 인천', /^(gg|incheon)/], ['부산, 경남', /^(busan|changwon|gimhae|yangsan|jinju|ulsan)/], ['대구, 경북', /^(daegu|gumi|pohang)/], ['대전, 충청', /^(daejeon|sejong|cheonan|cheongju|asan)/], ['광주, 전라', /^(gwangju|jeonju|iksan|mokpo|suncheon|yeosu)/], ['강원, 제주', /^(chuncheon|gangneung|wonju|jeju)/]];
 const typical = a => mid(by.get(a.slug).map(h => h.next[0]?.walk ?? 99));
 page('', {
@@ -128,11 +133,12 @@ page('', {
   data: data(hero), card: card(hero, 60),
   body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 돌리면 싼 밥집 쪽에서 간판 켜짐</p>
 <p class="act"><button type="button" id="here" class="go">지금 여기서 옆집 찾기</button></p>
-<form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" hidden></ul></section>
+<form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul></section>
 <section><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄에 서 있다면</h2>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
-<section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. 매주 새 답으로 바뀜. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
+<section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
 <section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
 <section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p></section>
+<section>${times}</section>
 <section class="fact"><h2>AI 여럿이 추천한 집일수록 줄</h2>${fact}</section>
 <section id="areas"><h2>동네</h2><p class="note">숫자는 맛집에서 옆집까지 걷는 시간의 가운데 값</p>${group.map(([t, re]) => `<h3>${t}</h3><p class="areas">${D.areas.filter(a => re.test(a.slug) && by.has(a.slug)).sort((x, y) => typical(x) - typical(y)).map(a => `<a href="${BASE}a/${a.slug}/">${esc(a.name)} <small>${typical(a) > 15 ? '15분 넘음' : typical(a) + '분'}</small></a>`).join('')}</p>`).join('')}</section>`,
 });
@@ -151,7 +157,7 @@ write('search.json', [...D.houses].sort((x, y) => y.by.length - x.by.length).map
 for (const c of D.cheap) (T[tile(c.at)] ??= [[], []])[0].push([c.name, ...c.at, ...lead(c), c.dong]);
 for (const h of H) (T[tile(h.at)] ??= [[], []])[1].push([h.id, short(h.name), ...h.at]);
 fs.mkdirSync(path.join(OUT, 'near')); for (const [k, v] of Object.entries(T)) write(`near/${k}.json`, v);
-for (const n of ['style.css', 'app.js', 'street.mjs', 'icon.svg']) fs.copyFileSync(path.join(ROOT, 'src', n), path.join(OUT, n));
+for (const n of ['app.js', 'street.mjs', 'icon.svg']) fs.copyFileSync(path.join(ROOT, 'src', n), path.join(OUT, n));
 fs.writeFileSync(path.join(ROOT, 'data/og.json'), JSON.stringify(cards));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.week}</lastmod></url>`).join('\n')}\n</urlset>\n`);

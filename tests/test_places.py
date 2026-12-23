@@ -4,11 +4,14 @@ from collections import defaultdict
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent/'src'))
 from pair import ROOT, find, inside, merge, meters, unite, walk
 from shops import norm, road
-from week import blocks, dishes, queue, won
+from week import blocks, dishes, minutes, queue, won
 
 assert road('서울특별시 용산구 백범로 90길 46 1층') == '백범로90길 46' and road('마포구 숭문길 22-3 (염리동)') == '숭문길 22-3'
 assert won('뇨끼는 24,000원, 1인 2만~8만원대') == [24000, 20000] and won('1만 2천 원') == [12000] and won('4.5만원') == [45000]
 assert queue(['몽탄: 웨이팅이 긴 편입니다.', '대기 공간이 있어요.', '웨이팅 없이 먹을 수 있어요.', '다대기가 들어가요.'], '몽탄') == '웨이팅이 긴 편입니다.'
+assert queue(["'몽탄'은 점심에 웨이팅이 있어요."], '몽탄') == '점심에 웨이팅이 있어요.' and queue(['용산에서는 몽탄이 웨이팅으로 유명해요.'], '몽탄') == '용산에서는 몽탄이 웨이팅으로 유명해요.'
+assert not queue(['영업시간과 웨이팅은 방문 전에 확인해 보세요.'], '몽탄') and queue(['웨이팅이 길어요. 대기 상황은 확인해 보세요.'], '몽탄') == '웨이팅이 길어요' and not queue(['줄서는반점에서 짬뽕을 먹었어요.'], '줄서는반점')
+assert [minutes(t) for t in ('주말엔 2시간 가까이 웨이팅', '한 시간 반 줄을 섬', '대기 30~40분', '30분 정도 웨이팅', '24시간 영업, 웨이팅 있음', '서면역 5분, 대기실 있음', '웨이팅 있음')] == [120, 90, 40, 30, None, None, None]
 assert dishes('돼지국밥과 돈까스') == ['돼지국밥', '돈가스']
 told = blocks('### 추천\n- **가집** (종로): 국수 8,000원\n  - 웨이팅 있음\n- **나집**: 밥\n\n방문 전 확인하세요. 가집은 붐벼요.', ['가집', '나집'])
 assert told['가집'] == ['가집 (종로): 국수 8,000원', '웨이팅 있음'] and told['나집'] == ['나집: 밥']

@@ -1,8 +1,22 @@
 import { street, esc, short, tone } from './street.mjs';
 
+// 안 될 때 화면에 나오는 말. 3초가 넘으면 느리다고, 20초가 넘으면 못 받았다고 알린다. tests/trouble.html이 일부러 만들어 본다
+const SAY = {
+  find: '찾는 중', here: '내 자리 찾는 중',
+  slow: '연결이 느림. 목록 받는 중',
+  fail: '목록을 못 받음. 연결을 확인하고 다시 찾기',
+  none: name => `‘${name}’ 없음. 위치까지 찾은 식당만 있음. ‘지금 여기서 옆집 찾기’를 누르기`,
+  far: c => `걸어서 15분 안에 옆집 없음${c ? `. 가장 가까운 곳은 ${short(c.name)} ${c.walk}분` : ''}`,
+  denied: '위치 권한 꺼짐. 이름이나 동네로 찾기',
+  lost: '내 자리를 못 찾음. 다시 누르기',
+  unable: '위치를 못 쓰는 브라우저. 이름이나 동네로 찾기',
+  late: week => `이번 주 AI 답을 아직 못 받음. ${+week.slice(5, 7)}월 ${+week.slice(8)}일 주 답으로 보여 줌.`,
+};
+
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 const url = path => new URL(path, import.meta.url), won = n => n.toLocaleString('ko-KR') + '원', key = s => s.toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
-const file = path => fetch(url(path)).then(r => { if (!r.ok) throw Object.assign(Error(r.status), { none: r.status === 404 }); return r.json(); });
+const file = path => fetch(url(path), { signal: AbortSignal.timeout?.(2e4) }).then(r => { if (!r.ok) throw Object.assign(Error(r.status), { none: r.status === 404 }); return r.json(); });
+const slowly = (job, tell) => { const t = setTimeout(tell, 3e3); return job.finally(() => clearTimeout(t)); };
 const clock = min => new Date(Date.now() + min * 6e4).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const span = min => min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ''}`;
 // 거리와 방위. pair.py와 같은 식: 길은 직선보다 30% 길고 1분에 67m
@@ -15,11 +29,12 @@ const turned = deg => (deg % 360 + 540) % 360 - 180;
 const side = deg => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
 const spot = (name, at) => `${encodeURIComponent(name.replace(/[,/]/g, ' '))},${at}`;
 const credit = '<li class="none src">맛집 이름 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></li>';
-const went = { get: () => { try { return JSON.parse(localStorage.getItem('went')) ?? []; } catch { return []; } }, set: v => { try { localStorage.setItem('went', JSON.stringify(v)); } catch { /* 저장을 막은 브라우저에서는 기록만 남지 않는다 */ } } };
+const box = name => ({ get: () => { try { return JSON.parse(localStorage.getItem(name)) ?? []; } catch { return []; } }, set: v => { try { localStorage.setItem(name, JSON.stringify(v)); } catch { /* 저장을 막은 브라우저에서는 기록만 남지 않는다 */ } } });
+const went = box('went'), seen = box('seen');       // 안 선 줄, 지난번 본 집. 이 휴대폰에만 남는다
 
 // 새 주 답을 못 받았으면 언제 것인지 알린다
 const late = document.body.dataset.week;
-if (late && Date.now() - new Date(late + 'T00:00+09:00') > 10 * 864e5) $('main').insertAdjacentHTML('afterbegin', `<p class="late">이번 주 AI 답을 아직 못 받음. ${+late.slice(5, 7)}월 ${+late.slice(8)}일 주 답으로 보여 줌.</p>`);
+if (late && Date.now() - new Date(late + 'T00:00+09:00') > 10 * 864e5) $('main').insertAdjacentHTML('afterbegin', `<p class="late">${SAY.late(late)}</p>`);
 
 // 길 그림과 예상 대기
 if ($('#data')) {
@@ -49,6 +64,8 @@ if ($('#data')) {
     b.onclick = () => { const L = went.get(); went.set(L.some(mine) ? L.filter(w => !mine(w)) : [...L, { id: n.id, day: today, min: Math.max(range.value - n.walk, 0), won: Math.max(data.price - n.price, 0) }]); label(); };
     label();
   });
+  const id = location.pathname.match(/\/m\/(\w+)\//)?.[1];
+  if (id) seen.set([[id, short(data.house), data.next[0].walk], ...seen.get().filter(s => s[0] !== id)].slice(0, 4));
   if ($('#share')) $('#share').onclick = async e => {
     const n = data.next[at], link = `${location.href.split('#')[0]}#w=${range.value}&n=${at}`, text = `${short(data.house)} 줄 ${range.value}분. ${short(n.name)} 걸어서 ${n.walk}분, ${n.menu} ${won(n.price)}`;
     try { if (navigator.share) await navigator.share({ text, url: link }); else { await navigator.clipboard.writeText(`${text}\n${link}`); e.target.textContent = '복사됨. 대화방에 붙여넣기'; } } catch (x) { if (x.name !== 'AbortError') e.target.textContent = '못 보냄. 주소창의 주소를 복사'; }
@@ -63,7 +80,7 @@ async function point(list, i, from, place) {
     const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < (on ? 25 : 15) || near);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
-    d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
+    d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live || place === '내 자리' ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
     d.querySelector('.go').href = `https://map.kakao.com/link/by/walk/${spot(live ? '내 자리' : place, here)}/${spot(n.name, n.at)}`;
     if (face && !on) navigator.vibrate?.(60);
     on = face; d.classList.toggle('on', face);
@@ -92,36 +109,41 @@ async function point(list, i, from, place) {
 // 이름으로 찾기, 내 자리에서 찾기
 if ($('#q')) {
   const q = $('#q'), hits = $('#hits'), say = t => { hits.hidden = false; hits.innerHTML = `<li class="none">${esc(t)}</li>`; };
-  let list; const load = () => list ??= file('search.json').catch(e => { list = null; throw e; });
+  let list, wait;                                  // 목록, 목록이 오는 동안 보일 말
+  const load = () => {
+    if (!list) { wait = SAY.find; list = slowly(file('search.json'), () => { wait = SAY.slow; if (key(q.value)) say(wait); }).catch(e => { list = null; throw e; }); }
+    return list;
+  };
   q.onfocus = () => load().catch(() => {});
   q.oninput = async () => {
     const k = key(q.value); if (!k) { hits.hidden = true; return; }
-    if (!hits.querySelector('a')) say('찾는 중');
-    let L; try { L = await load(); } catch { return say('목록을 못 받음. 연결을 확인하고 다시 입력'); }
+    const job = load(); if (!hits.querySelector('a')) say(wait);
+    let L; try { L = await job; } catch { return say(SAY.fail); }
     if (k !== key(q.value)) return;
     const found = L.filter(r => key(r[1]).includes(k)).sort((a, b) => key(b[1]).startsWith(k) - key(a[1]).startsWith(k)).slice(0, 8);
-    if (!found.length) return say(`${q.value.trim()} 없음. 위치까지 찾은 식당만 있음. ‘지금 여기서 옆집 찾기’를 누르기`);
+    if (!found.length) return say(SAY.none(q.value.trim()));
     hits.hidden = false;
     hits.innerHTML = found.map(([id, name, area, next, min]) => id ? `<li><a href="${url(`m/${id}/`)}"><b>${esc(name)}</b><span>${min}분</span><em>${esc(area)}. 옆집 ${esc(next)}</em></a></li>` : `<li class="none"><b>${esc(name)}</b> ${esc(area)}. 걸어서 15분 안에 옆집 없음${min ? `. 가장 가까운 곳 ${min}분` : ''}</li>`).join('') + credit;
   };
   $('#find').onsubmit = e => { e.preventDefault(); hits.querySelector('a')?.click(); };
 
   $('#here').onclick = async () => {
-    if (!navigator.geolocation) return say('위치를 못 쓰는 브라우저. 이름이나 동네로 찾기');
+    if (!navigator.geolocation) return say(SAY.unable);
     try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch { /* 나침반 없이도 방향은 글로 보인다 */ }
-    say('내 자리 찾는 중');
+    say(SAY.here);
     navigator.geolocation.getCurrentPosition(async p => {
       const me = [p.coords.latitude, p.coords.longitude], r = .0085, tiles = new Set([-r, r].flatMap(y => [-r, r].map(x => `${Math.floor((me[0] + y) * 20)}_${Math.floor((me[1] + x) * 20)}`)));
-      let parts; try { parts = await Promise.all([...tiles].map(t => file(`near/${t}.json`).catch(e => { if (e.none) return [[], []]; throw e; }))); } catch { return say('자료를 못 받음. 연결을 확인하고 다시 누르기'); }
+      let parts; try { parts = await slowly(Promise.all([...tiles].map(t => file(`near/${t}.json`).catch(e => { if (e.none) return [[], []]; throw e; }))), () => say(SAY.slow)); } catch { return say(SAY.fail); }
       const sort = (L, max, n) => L.map(c => ({ ...c, walk: walk(me, c.at) })).filter(c => c.walk <= max).sort((a, b) => a.walk - b.walk).slice(0, n);
-      const cheap = sort(parts.flatMap(x => x[0]).map(([name, y, x, menu, price, dong]) => ({ name, at: [y, x], menu, price, dong })), 15, 6);
+      const near = parts.flatMap(x => x[0]).map(([name, y, x, menu, price, dong]) => ({ name, at: [y, x], menu, price, dong })), cheap = sort(near, 15, 6);
       const house = sort(parts.flatMap(x => x[1]).map(([id, name, y, x]) => ({ id, name, at: [y, x] })), 5, 4);
-      if (!cheap.length) return say('걸어서 15분 안에 옆집 없음');
+      if (!cheap.length) return say(SAY.far(sort(near, 60, 1)[0]));
       hits.hidden = false;
       hits.innerHTML = `<li class="head">여기서 걸어서 갈 옆집</li>${cheap.map(n => `<li><button type="button"><b><i style="--bg:${tone(n.menu)[0]};--fg:${tone(n.menu)[1]}">${esc(short(n.name))}</i></b><span>${n.walk}분</span><em>${esc(n.menu)} ${won(n.price)}, ${esc(n.dong)}</em></button></li>`).join('')}${house.length ? `<li class="head">지금 줄 선 집</li>${house.map(h => `<li><a href="${url(`m/${h.id}/`)}"><b>${esc(h.name)}</b><span>${h.walk}분</span></a></li>`).join('')}${credit}` : ''}`;
       hits.querySelectorAll('button').forEach((b, i) => b.onclick = () => point(cheap, i, me, '내 자리')); point(cheap, 0, me, '내 자리');
-    }, e => say(e.code === 1 ? '위치 권한 꺼짐. 이름이나 동네로 찾기' : '내 자리를 못 찾음. 다시 누르기'), { timeout: 1e4, maximumAge: 6e4, enableHighAccuracy: true });
+    }, e => say(e.code === 1 ? SAY.denied : SAY.lost), { timeout: 1e4, maximumAge: 6e4, enableHighAccuracy: true });
   };
+  if (seen.get().length) $('#find').insertAdjacentHTML('afterend', `<p class="seen">지난번 본 집 ${seen.get().map(([id, name, min]) => `<a href="${url(`m/${id}/`)}">${esc(name)} ${min}분</a>`).join('')}</p>`);
   const L = went.get(), min = L.reduce((s, w) => s + w.min, 0), saved = L.reduce((s, w) => s + w.won, 0);
   if (L.length) $('#mine').innerHTML = `<b>${span(min)}</b>${saved ? ` 밥값도 <b>${won(saved)}</b> 덜 씀` : ''}`;
 }
