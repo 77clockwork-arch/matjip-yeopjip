@@ -49,6 +49,7 @@ const cases = [
   ['카메라로 보다가 닫음', /^카메라 꺼짐, 창 닫힘$/, async (w, $) => { const { film } = await camera(w, $, 0); $('.way form button').click(); for (let i = 0; i < 40 && $('.way'); i++) await sleep(50); return `${shut(film)}, 창 ${$('.way') ? '열림' : '닫힘'}`; }],
   ['카메라로 보다가 다른 앱으로 감', /^카메라 꺼짐, 화살표로 돌아옴$/, async (w, $) => { const { film } = await camera(w, $, 0); Object.defineProperty(w.document, 'hidden', { value: true }); w.document.dispatchEvent(new w.Event('visibilitychange')); return `${shut(film)}, ${$('.way video') ? '카메라 그대로' : '화살표로 돌아옴'}`; }],
   ['카메라로 보며 다음 옆집을 누름', /^간판 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const was = $('.way h2').textContent; $('.way .more').click(); await sleep(200); return `간판 ${$('.way h2').textContent === was ? '그대로' : '바뀜'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
+  ['홈 화면에 추가를 누름', /^단추 나옴, 물어봄, 단추 사라짐$/, (w, $) => { const e = new w.Event('beforeinstallprompt', { cancelable: true }), b = $('#keep'), was = b.hidden; let asked = false; e.prompt = () => { asked = true; }; w.dispatchEvent(e); const out = was && !b.hidden && e.defaultPrevented; b.click(); return `단추 ${out ? '나옴' : '안 나옴'}, ${asked ? '물어봄' : '안 물어봄'}, 단추 ${b.hidden ? '사라짐' : '남음'}`; }],
 ];
 const said = await Promise.all(cases.map(async ([name, want, act, ms, geo, get]) => {
   const f = Object.assign(document.createElement('iframe'), { src: site }), box = document.createElement('figure'); box.append(f); document.querySelector('#see').append(box);

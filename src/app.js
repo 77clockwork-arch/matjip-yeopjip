@@ -180,4 +180,6 @@ if ($('#q')) {
   if (seen.get().length) $('#find').insertAdjacentHTML('afterend', `<p class="seen">지난번 본 집 ${seen.get().map(([id, name, min]) => `<a href="${url(`m/${id}/`)}">${esc(name)} ${min}분</a>`).join('')}</p>`);
   const L = went.get(), min = L.reduce((s, w) => s + w.min, 0), saved = L.reduce((s, w) => s + w.won, 0);
   if (L.length) $('#mine').innerHTML = `<b>${span(min)}</b>${saved ? ` 밥값도 <b>${won(saved)}</b> 덜 씀` : ''}`;
+  // 홈 화면에 놓을 수 있다고 브라우저가 알릴 때만 단추가 나온다
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#keep').hidden = false; $('#keep').onclick = () => { $('#keep').hidden = true; e.prompt(); }; });
 }

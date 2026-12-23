@@ -33,7 +33,7 @@ function page(url, { title, text, body, data, card, hide }) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(text)}">${hide ? '' : `<link rel="canonical" href="${SITE}${url}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="맛집옆집"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(text)}"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff"><link rel="icon" href="${BASE}icon.svg">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="${BASE}icon.svg"><link rel="apple-touch-icon" href="${BASE}icon-192.png"><link rel="manifest" href="${BASE}app.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
 <style>
 ${CSS}</style>
@@ -137,7 +137,7 @@ page('', {
 <section><div class="at"><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄 끝에서</h2><p class="act"><button type="button" class="point" ${paint(cheap.get(hero.next[0].id))}>${arrow}돌려 보기</button></p></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
 <div class="lists"><section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
 <section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section></div>
-<section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p></section>
+<section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p><p class="act"><button type="button" id="keep" hidden>홈 화면에 추가</button></p></section>
 <section>${times}</section>
 <section class="fact"><h2>AI 여럿이 추천한 집일수록 줄</h2>${fact}</section>
 <section id="areas"><h2>동네</h2><p class="note">숫자는 맛집에서 옆집까지 걷는 시간의 가운데 값</p>${group.map(([t, re]) => `<h3>${t}</h3><p class="areas">${D.areas.filter(a => re.test(a.slug) && by.has(a.slug)).sort((x, y) => typical(x) - typical(y)).map(a => `<a href="${BASE}a/${a.slug}/">${esc(a.name)} <small>${typical(a) > 15 ? '15분 넘음' : typical(a) + '분'}</small></a>`).join('')}</p>`).join('')}</section>`,
@@ -157,7 +157,7 @@ write('search.json', [...D.houses].sort((x, y) => y.by.length - x.by.length).map
 for (const c of D.cheap) (T[tile(c.at)] ??= [[], []])[0].push([c.name, ...c.at, ...lead(c), c.dong]);
 for (const h of H) (T[tile(h.at)] ??= [[], []])[1].push([h.id, short(h.name), ...h.at]);
 fs.mkdirSync(path.join(OUT, 'near')); for (const [k, v] of Object.entries(T)) write(`near/${k}.json`, v);
-for (const n of ['app.js', 'street.mjs', 'icon.svg']) fs.copyFileSync(path.join(ROOT, 'src', n), path.join(OUT, n));
+for (const n of ['app.js', 'street.mjs', 'icon.svg', 'icon-192.png', 'icon-512.png', 'app.webmanifest']) fs.copyFileSync(path.join(ROOT, 'src', n), path.join(OUT, n));
 fs.writeFileSync(path.join(ROOT, 'data/og.json'), JSON.stringify(cards));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.week}</lastmod></url>`).join('\n')}\n</urlset>\n`);
