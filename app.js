@@ -1,0 +1,122 @@
+import { street, esc, short, tone } from './street.mjs';
+
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const url = path => new URL(path, import.meta.url), won = n => n.toLocaleString('ko-KR') + '원', key = s => s.toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
+const file = path => fetch(url(path)).then(r => { if (!r.ok) throw Object.assign(Error(r.status), { none: r.status === 404 }); return r.json(); });
+const clock = min => new Date(Date.now() + min * 6e4).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const span = min => min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ''}`;
+// 거리와 방위. pair.py와 같은 식: 길은 직선보다 30% 길고 1분에 67m
+const meters = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
+const walk = (a, b) => Math.max(1, Math.ceil(meters(a, b) * 1.3 / 67));
+const bearing = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
+const side = deg => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
+const route = n => `https://map.kakao.com/link/to/${encodeURIComponent(n.name.replace(/[,/]/g, ' '))},${n.at}`;
+const credit = '<li class="none src">맛집 이름 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></li>';
+const went = { get: () => { try { return JSON.parse(localStorage.getItem('went')) ?? []; } catch { return []; } }, set: v => { try { localStorage.setItem('went', JSON.stringify(v)); } catch { /* 저장을 막은 브라우저에서는 기록만 남지 않는다 */ } } };
+
+// 새 주 답을 못 받았으면 언제 것인지 알린다
+const late = document.body.dataset.week;
+if (late && Date.now() - new Date(late + 'T00:00+09:00') > 10 * 864e5) $('main').insertAdjacentHTML('afterbegin', `<p class="late">이번 주 AI 답을 아직 못 받음. ${+late.slice(5, 7)}월 ${+late.slice(8)}일 주 답으로 보여 줌.</p>`);
+
+// 길 그림과 예상 대기
+if ($('#data')) {
+  const data = JSON.parse($('#data').textContent), range = $('#wait'), signs = all('.board>li'), hash = new URLSearchParams(location.hash.slice(1));
+  let at = data.next[hash.get('n')] ? +hash.get('n') : 0;
+  if (+hash.get('w')) range.value = hash.get('w');
+  const draw = (wait = +range.value) => {
+    const n = data.next[at], gain = wait - n.walk;
+    $('#street').innerHTML = street({ house: data.house, wait, next: n, width: $('#street').clientWidth });
+    $('#wait-out').textContent = `${wait}분`; range.setAttribute('aria-valuetext', `${wait}분`);
+    $('#gain').textContent = gain > 0 ? `${gain}분 빠름` : gain ? `줄이 ${-gain}분 빠름` : '걸리는 시간 같음';
+    $('#clock').innerHTML = `<b>${esc(short(n.name))} 도착 ${clock(n.walk)}</b><span>${esc(short(data.house))} 입장 ${clock(wait)}</span>`;
+    signs.forEach((li, i) => li.classList.toggle('on', i === at));
+  };
+  const keep = () => history.replaceState(null, '', `#w=${range.value}&n=${at}`);
+  range.oninput = () => draw(); range.onchange = keep;
+  signs.forEach((li, i) => li.querySelector('h3 button').onclick = () => { at = i; draw(); keep(); $('#street').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  new ResizeObserver(() => draw()).observe($('#street')); setInterval(draw, 3e4);
+  if (!location.hash && !matchMedia('(prefers-reduced-motion:reduce)').matches) {     // 처음 한 번, 줄이 늘어난다
+    const from = performance.now(), to = +range.value;
+    requestAnimationFrame(function step(t) { const k = Math.min(Math.max(t - from, 0) / 900, 1); if (+range.value !== to) return; draw(Math.round(10 + (to - 10) * k)); if (k < 1) requestAnimationFrame(step); });
+  }
+  all('.point').forEach((b, i) => b.onclick = () => point(data.next, i, data.at, short(data.house)));
+  all('.went').forEach((b, i) => {
+    const n = data.next[i], today = new Date().toLocaleDateString('sv'), mine = w => w.id === n.id && w.day === today;
+    const label = () => { const w = went.get().find(mine); b.textContent = w ? `안 선 줄 ${span(w.min)} 기록함` : '여기로 감'; b.setAttribute('aria-pressed', !!w); };
+    b.onclick = () => { const L = went.get(); went.set(L.some(mine) ? L.filter(w => !mine(w)) : [...L, { id: n.id, day: today, min: Math.max(range.value - n.walk, 0), won: Math.max(data.price - n.price, 0) }]); label(); };
+    label();
+  });
+  if ($('#share')) $('#share').onclick = async e => {
+    const n = data.next[at], link = `${location.href.split('#')[0]}#w=${range.value}&n=${at}`, text = `${short(data.house)} 줄 ${range.value}분. ${short(n.name)} 걸어서 ${n.walk}분, ${n.menu} ${won(n.price)}`;
+    try { if (navigator.share) await navigator.share({ text, url: link }); else { await navigator.clipboard.writeText(`${text}\n${link}`); e.target.textContent = '복사됨. 대화방에 붙여넣기'; } } catch (x) { if (x.name !== 'AbortError') e.target.textContent = '못 보냄. 주소창의 주소를 복사'; }
+  };
+}
+
+// 휴대폰을 돌리면 옆집 쪽으로 도는 간판. 맞는 쪽을 보면 화면이 간판 색으로 켜진다
+async function point(list, i, from, place) {
+  const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
+  let head = null, here = from, live = false, on = false, off = () => {};
+  const show = () => {
+    const n = list[i], a = ((bearing(here, n.at) - (head ?? 0)) % 360 + 540) % 360 - 180, near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < 15 || near);
+    d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
+    d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
+    d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
+    if (face && !on) navigator.vibrate?.(60);
+    on = face; d.classList.toggle('on', face);
+  };
+  const fill = () => {
+    const n = list[i], [bg, fg] = tone(n.menu); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
+    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg><p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" href="${route(n)}" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
+    if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
+    show();
+  };
+  const kind = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  const turn = e => {                            // 나침반의 북쪽은 한국에서 진짜 북쪽보다 9도쯤 서쪽
+    const h = e.webkitCompassHeading ?? (e.absolute && e.alpha !== null ? 360 - e.alpha : null);
+    if (h !== null) { head = h - 9 + (screen.orientation?.angle ?? 0); show(); }
+  };
+  d.onclose = () => { off(); d.remove(); };
+  fill(); d.showModal();
+  try { if (await window.DeviceOrientationEvent?.requestPermission?.() === 'denied') return; } catch { return; }
+  if (!d.isConnected) return;
+  addEventListener(kind, turn);
+  const watch = navigator.geolocation?.watchPosition(p => { here = [p.coords.latitude, p.coords.longitude]; live = true; show(); }, () => {}, { enableHighAccuracy: true });
+  off = () => { removeEventListener(kind, turn); if (watch !== undefined) navigator.geolocation.clearWatch(watch); };
+}
+
+// 이름으로 찾기, 내 자리에서 찾기
+if ($('#q')) {
+  const q = $('#q'), hits = $('#hits'), say = t => { hits.hidden = false; hits.innerHTML = `<li class="none">${esc(t)}</li>`; };
+  let list; const load = () => list ??= file('search.json').catch(e => { list = null; throw e; });
+  q.onfocus = () => load().catch(() => {});
+  q.oninput = async () => {
+    const k = key(q.value); if (!k) { hits.hidden = true; return; }
+    if (!hits.querySelector('a')) say('찾는 중');
+    let L; try { L = await load(); } catch { return say('목록을 못 받음. 연결을 확인하고 다시 입력'); }
+    if (k !== key(q.value)) return;
+    const found = L.filter(r => key(r[1]).includes(k)).sort((a, b) => key(b[1]).startsWith(k) - key(a[1]).startsWith(k)).slice(0, 8);
+    if (!found.length) return say(`${q.value.trim()} 없음. 위치까지 찾은 식당만 있음. ‘지금 여기서 옆집 찾기’를 누르기`);
+    hits.hidden = false;
+    hits.innerHTML = found.map(([id, name, area, next, min]) => id ? `<li><a href="${url(`m/${id}/`)}"><b>${esc(name)}</b><span>${min}분</span><em>${esc(area)}. 옆집 ${esc(next)}</em></a></li>` : `<li class="none"><b>${esc(name)}</b> ${esc(area)}. 걸어서 15분 안에 옆집 없음${min ? `. 가장 가까운 곳 ${min}분` : ''}</li>`).join('') + credit;
+  };
+  $('#find').onsubmit = e => { e.preventDefault(); hits.querySelector('a')?.click(); };
+
+  $('#here').onclick = async () => {
+    if (!navigator.geolocation) return say('위치를 못 쓰는 브라우저. 이름이나 동네로 찾기');
+    try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch { /* 나침반 없이도 방향은 글로 보인다 */ }
+    say('내 자리 찾는 중');
+    navigator.geolocation.getCurrentPosition(async p => {
+      const me = [p.coords.latitude, p.coords.longitude], r = .0085, tiles = new Set([-r, r].flatMap(y => [-r, r].map(x => `${Math.floor((me[0] + y) * 20)}_${Math.floor((me[1] + x) * 20)}`)));
+      let parts; try { parts = await Promise.all([...tiles].map(t => file(`near/${t}.json`).catch(e => { if (e.none) return [[], []]; throw e; }))); } catch { return say('자료를 못 받음. 연결을 확인하고 다시 누르기'); }
+      const sort = (L, max, n) => L.map(c => ({ ...c, walk: walk(me, c.at) })).filter(c => c.walk <= max).sort((a, b) => a.walk - b.walk).slice(0, n);
+      const cheap = sort(parts.flatMap(x => x[0]).map(([name, y, x, menu, price, dong]) => ({ name, at: [y, x], menu, price, dong })), 15, 6);
+      const house = sort(parts.flatMap(x => x[1]).map(([id, name, y, x]) => ({ id, name, at: [y, x] })), 5, 4);
+      if (!cheap.length) return say('걸어서 15분 안에 옆집 없음');
+      hits.hidden = false;
+      hits.innerHTML = `<li class="head">여기서 걸어서 갈 옆집</li>${cheap.map(n => `<li><button type="button"><b><i style="--bg:${tone(n.menu)[0]};--fg:${tone(n.menu)[1]}">${esc(short(n.name))}</i></b><span>${n.walk}분</span><em>${esc(n.menu)} ${won(n.price)}, ${esc(n.dong)}</em></button></li>`).join('')}${house.length ? `<li class="head">지금 줄 선 집</li>${house.map(h => `<li><a href="${url(`m/${h.id}/`)}"><b>${esc(h.name)}</b><span>${h.walk}분</span></a></li>`).join('')}${credit}` : ''}`;
+      hits.querySelectorAll('button').forEach((b, i) => b.onclick = () => point(cheap, i, me, '내 자리')); point(cheap, 0, me, '내 자리');
+    }, e => say(e.code === 1 ? '위치 권한 꺼짐. 이름이나 동네로 찾기' : '내 자리를 못 찾음. 다시 누르기'), { timeout: 1e4, maximumAge: 6e4, enableHighAccuracy: true });
+  };
+  const L = went.get(), min = L.reduce((s, w) => s + w.min, 0), saved = L.reduce((s, w) => s + w.won, 0);
+  if (L.length) $('#mine').innerHTML = `<b>${span(min)}</b>${saved ? ` 밥값도 <b>${won(saved)}</b> 덜 씀` : ''}`;
+}
