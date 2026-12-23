@@ -10,7 +10,7 @@ const meters = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 1113
 const walk = (a, b) => Math.max(1, Math.ceil(meters(a, b) * 1.3 / 67));
 const bearing = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
 const side = deg => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
-const route = n => `https://map.kakao.com/link/to/${encodeURIComponent(n.name.replace(/[,/]/g, ' '))},${n.at}`;
+const spot = (name, at) => `${encodeURIComponent(name.replace(/[,/]/g, ' '))},${at}`;
 const credit = '<li class="none src">맛집 이름 출처: <a href="https://www.genrank.com/ko-kr/c/places-dining">GenRank.com</a></li>';
 const went = { get: () => { try { return JSON.parse(localStorage.getItem('went')) ?? []; } catch { return []; } }, set: v => { try { localStorage.setItem('went', JSON.stringify(v)); } catch { /* 저장을 막은 브라우저에서는 기록만 남지 않는다 */ } } };
 
@@ -61,12 +61,13 @@ async function point(list, i, from, place) {
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
+    d.querySelector('.go').href = `https://map.kakao.com/link/by/walk/${spot(live ? '내 자리' : place, here)}/${spot(n.name, n.at)}`;
     if (face && !on) navigator.vibrate?.(60);
     on = face; d.classList.toggle('on', face);
   };
   const fill = () => {
     const n = list[i], [bg, fg] = tone(n.menu); d.style.setProperty('--bg', bg); d.style.setProperty('--fg', fg); on = false;
-    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg><p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" href="${route(n)}" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
+    d.innerHTML = `<form method="dialog"><button>닫기</button></form><h2>${esc(short(n.name))}</h2><p>${esc(n.menu)} ${won(n.price)}</p><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg><p class="min"></p><p class="far"></p><p class="hint" aria-live="polite"></p><p class="act"><a class="go" target="_blank" rel="noopener">길찾기</a>${list.length > 1 ? '<button type="button" class="more">다음 옆집</button>' : ''}</p>`;
     if (list.length > 1) d.querySelector('.more').onclick = () => { i = (i + 1) % list.length; fill(); };
     show();
   };
