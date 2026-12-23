@@ -72,7 +72,7 @@ form input::placeholder { color: #6b6b69; }
 /* 맛집 줄. 왼쪽 회색이 맛집, 색 간판이 옆집 */
 .rows { list-style: none; margin-top: 8px; }
 .rows li { border-bottom: 1px solid #cfcfcd; padding: 10px 0; }
-.rows li > a:first-child, .rows li > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.rows li:not(.none) > a:first-child, .rows li > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .rows b, .rows span { font-size: 22px; line-height: 1.3; }
 .rows b small { font-size: 16px; color: var(--gray); }
 .rows em { grid-column: 1 / -1; font-style: normal; }
