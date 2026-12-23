@@ -1,37 +1,63 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>안 될 때 화면 보기</title>
-<!-- phone.html과 같은 방법으로 서버를 켜고 http://localhost:5097/tests/trouble.html 을 연다. 4초쯤 걸린다 -->
-<style>body{margin:12px;font:14px/1.5 system-ui;background:#dededc}#see{display:flex;gap:14px;flex-wrap:wrap}figure{margin:0}iframe{border:0;background:#fff;width:390px;height:470px;display:block}table{border-collapse:collapse;background:#fff;margin-top:14px}td,th{border:1px solid #999;padding:3px 9px;text-align:left}.bad{background:#ffd0d0}</style>
+<!-- phone.html과 같은 방법으로 서버를 켜고 http://localhost:5097/tests/trouble.html 을 연다. 4초쯤 걸린다. 위치와 카메라는 지어낸 것을 넣어서 허용을 묻지 않는다 -->
+<style>body{margin:12px;font:14px/1.5 system-ui;background:#dededc}#see{display:flex;gap:14px;flex-wrap:wrap}figure{margin:0}iframe{border:0;background:#fff;width:390px;height:690px;display:block}table{border-collapse:collapse;background:#fff;margin-top:14px}td,th{border:1px solid #999;padding:3px 9px;text-align:left}.bad{background:#ffd0d0}</style>
 <table id="table"><tr><th>일부러 만든 일</th><th>화면에 나온 말</th></tr></table><p></p><div id="see"></div>
 <script type="module">
 const site = new URL('../site/', location.href), sleep = ms => new Promise(r => setTimeout(r, ms));
 const at = (latitude, longitude) => ok => ok({ coords: { latitude, longitude } }), no = code => (ok, bad) => bad({ code });
-// 눕힌 휴대폰의 위쪽이 deg를 보게 한다. 떨림을 줄여 따라가서 여러 번 보낸다
-const face = (w, deg) => { for (let i = 0; i < 30; i++) w.dispatchEvent(new w.DeviceOrientationEvent('deviceorientationabsolute', { alpha: ((-9 - deg) % 360 + 360) % 360, beta: 0, gamma: 0, absolute: true })); };
-const toward = $ => { const { at: a, next: [{ at: b }] } = JSON.parse($('#data').textContent); return Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI; };
-// 이름, 화면에 나와야 하는 말, 받기를 바꾼 것, 위치를 바꾼 것, 할 일(넣을 이름이나 누를 것), 기다릴 시간
+
+// 휴대폰이 첫 화면의 옆집에서 off도 벗어난 쪽을 보게 한다. beta 0은 눕힌 것, 90은 세운 것. 떨림을 줄여 따라가서 여러 번 보낸다
+const face = (w, off, beta = 0) => {
+  const { at: a, next: [{ at: b }] } = JSON.parse(w.document.querySelector('#data').textContent), to = Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + off;
+  for (let i = 0; i < 30; i++) w.dispatchEvent(new w.DeviceOrientationEvent('deviceorientationabsolute', { alpha: ((-9 - to) % 360 + 360) % 360, beta, gamma: 0, absolute: true }));
+};
+const lit = $ => `단추 ${$('.at .point').matches('.on') ? '켜짐' : '꺼짐'}`;
+const turn = async (w, $, off, beta) => { $('.at .point').click(); await sleep(50); face(w, off, beta); return ['h2', '.min', '.hint'].map(s => $(`.way ${s}`).textContent).join(' ') + (w.asked ? ' 위치를 물음' : ''); };
+// 지어낸 거리를 비추는 카메라. 글자를 주면 그 까닭으로 못 켠다
+const camera = async (w, $, off, no) => {
+  const c = Object.assign(w.document.createElement('canvas'), { width: 720, height: 1280 }), g = c.getContext('2d');
+  const paint = () => ['#7fb2e5', '#c96a4a', '#e0b04d', '#5a8f5a', '#a24b7b', '#666'].forEach((v, i) => { g.fillStyle = v; i ? i < 5 ? g.fillRect(i * 180 - 180, 380 + i * 37 % 90, 172, 520) : g.fillRect(0, 860, 720, 420) : g.fillRect(0, 0, 720, 1280); });
+  paint(); const timer = setInterval(paint, 100), film = c.captureStream(10);
+  Object.defineProperty(w.navigator, 'mediaDevices', { value: { getUserMedia: async () => { if (no) throw new w.DOMException('', no); return film; } } });
+  await turn(w, $, off, 90); $('.see').click(); await sleep(300); face(w, off, 90); if (no) { clearInterval(timer); return $('.see').textContent; }
+  const s = $('.way h2').getBoundingClientRect(), x = Math.round((s.left + s.right) / 2 / $('.way').clientWidth * 100), gray = w.getComputedStyle($('.way video')).filter;
+  return { film, text: `${$('.way .hint').textContent}, 간판은 왼쪽에서 ${x}%, 거리는 ${gray}` };
+};
+
+const shut = film => `카메라 ${film.getTracks().every(t => t.readyState === 'ended') ? '꺼짐' : '켜짐'}`;
+
+// 이름, 화면에 나와야 하는 말, 할 일(누를 것이나 넣을 이름), 기다릴 시간, 지어낸 위치, 지어낸 받기
 const cases = [
-  ['목록이 3초 넘게 안 옴', /연결이 느림/, () => new Promise(() => {}), null, '우진', 3400],
-  ['서버가 오류를 냄', /목록을 못 받음/, async () => new Response('', { status: 500 }), null, '우진', 600],
-  ['인터넷이 끊김', /목록을 못 받음.*돌려 보기/s, async () => { throw new TypeError('끊김'); }, at(37.5446, 127.0559), '', 600],
-  ['명단에 없는 이름', /‘없는식당’ 없음/, null, null, '없는식당', 2500],
-  ['걸어서 15분 안에 옆집이 없음', /가장 가까운 곳은.*돌려 보기/s, null, at(37.4449, 126.9639), '', 2500],
-  ['둘레에 아무 집도 없음', /15분 안에 옆집 없음.*돌려 보기/s, null, at(37.2417, 131.8648), '', 2500],
-  ['위치 권한을 끔', /위치 권한 꺼짐.*돌려 보기/s, null, no(1), '', 600],
-  ['자리를 못 찾음', /내 자리를 못 찾음.*돌려 보기/s, null, no(3), '', 600],
-  ['누르지 않고 옆집 쪽을 봄', /^단추 켜짐$/, null, null, (w, $) => face(w, toward($)), 100],
-  ['누르지 않고 다른 쪽을 봄', /^단추 꺼짐$/, null, null, (w, $) => face(w, toward($) + 90), 100],
-  ['위치를 묻지 않고 돌려 보다가 옆집 쪽을 봄', /^\S+ \d+분 이쪽$/, null, null, async (w, $) => { $('.at .point').click(); await sleep(50); face(w, toward($)); }, 100],
-  ['돌려 보다가 다른 쪽을 봄', /^\S+ \d+분 왼쪽으로 돌기$/, null, null, async (w, $) => { $('.at .point').click(); await sleep(50); face(w, toward($) + 90); }, 100],
+  ['목록이 3초 넘게 안 옴', /연결이 느림/, '우진', 3400, null, () => new Promise(() => {})],
+  ['서버가 오류를 냄', /목록을 못 받음/, '우진', 600, null, async () => new Response('', { status: 500 })],
+  ['인터넷이 끊김', /목록을 못 받음.*돌려 보기/s, '', 600, at(37.5446, 127.0559), async () => { throw new TypeError('끊김'); }],
+  ['명단에 없는 이름', /‘없는식당’ 없음/, '없는식당', 2500],
+  ['걸어서 15분 안에 옆집이 없음', /가장 가까운 곳은.*돌려 보기/s, '', 2500, at(37.4449, 126.9639)],
+  ['둘레에 아무 집도 없음', /15분 안에 옆집 없음.*돌려 보기/s, '', 2500, at(37.2417, 131.8648)],
+  ['위치 권한을 끔', /위치 권한 꺼짐.*돌려 보기/s, '', 600, no(1)],
+  ['자리를 못 찾음', /내 자리를 못 찾음.*돌려 보기/s, '', 600, no(3)],
+  ['누르지 않고 옆집 쪽을 봄', /^단추 켜짐$/, (w, $) => { face(w, 0); return lit($); }],
+  ['누르지 않고 다른 쪽을 봄', /^단추 꺼짐$/, (w, $) => { face(w, 90); return lit($); }],
+  ['위치를 묻지 않고 돌려 보다가 옆집 쪽을 봄', /^\S+ \d+분 이쪽$/, (w, $) => turn(w, $, 0)],
+  ['세워 들고 옆집 쪽을 봄', /^\S+ \d+분 이쪽$/, (w, $) => turn(w, $, 0, 90)],
+  ['돌려 보다가 다른 쪽을 봄', /^\S+ \d+분 왼쪽으로 돌기$/, (w, $) => turn(w, $, 90)],
+  ['카메라 권한을 끔', /^카메라 권한 꺼짐/, (w, $) => camera(w, $, 0, 'NotAllowedError')],
+  ['뒤쪽 카메라가 없음', /^카메라를 못 켬/, (w, $) => camera(w, $, 0, 'OverconstrainedError')],
+  ['카메라로 옆집 쪽을 봄', /^이쪽, 간판은 왼쪽에서 50%, 거리는 grayscale\(1\)$/, async (w, $) => (await camera(w, $, 0)).text],
+  ['카메라로 옆집보다 오른쪽을 봄', /^왼쪽으로 돌기, 간판은 왼쪽에서 [0-9]%/, async (w, $) => (await camera(w, $, 60)).text],
+  ['긴 이름을 카메라로 보며 위아래로 기울임', /^간판 다 보임, 간판 다 보임$/, async (w, $) => { await camera(w, $, 0); $('.way h2').textContent = '가나다라마바사아자차카타파하'; $('.way h2').style.setProperty('--rows', 7); return [60, 120].map(beta => { face(w, 0, beta); const s = $('.way h2').getBoundingClientRect(); return `간판 ${s.top >= 0 && s.bottom <= $('.way h2 + p').getBoundingClientRect().top ? '다 보임' : '잘림'}`; }).join(', '); }],
+  ['카메라로 보다가 닫음', /^카메라 꺼짐, 창 닫힘$/, async (w, $) => { const { film } = await camera(w, $, 0); $('.way form button').click(); for (let i = 0; i < 40 && $('.way'); i++) await sleep(50); return `${shut(film)}, 창 ${$('.way') ? '열림' : '닫힘'}`; }],
+  ['카메라로 보다가 다른 앱으로 감', /^카메라 꺼짐, 화살표로 돌아옴$/, async (w, $) => { const { film } = await camera(w, $, 0); Object.defineProperty(w.document, 'hidden', { value: true }); w.document.dispatchEvent(new w.Event('visibilitychange')); return `${shut(film)}, ${$('.way video') ? '카메라 그대로' : '화살표로 돌아옴'}`; }],
+  ['카메라로 보며 다음 옆집을 누름', /^간판 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, 0); const was = $('.way h2').textContent; $('.way .more').click(); await sleep(200); return `간판 ${$('.way h2').textContent === was ? '그대로' : '바뀜'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
 ];
-const said = await Promise.all(cases.map(async ([name, want, get, geo, type, ms]) => {
+const said = await Promise.all(cases.map(async ([name, want, act, ms, geo, get]) => {
   const f = Object.assign(document.createElement('iframe'), { src: site }), box = document.createElement('figure'); box.append(f); document.querySelector('#see').append(box);
   await new Promise(r => f.onload = r); const w = f.contentWindow, $ = s => w.document.querySelector(s);
   if (get) w.fetch = get;
-  let asked = ''; const ask = () => { asked = '. 위치를 물음'; return 0; };
-  Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition: geo, watchPosition: ask, clearWatch() {} } });
-  if (type.call) await type(w, $); else if (type) { $('#q').value = type; $('#q').dispatchEvent(new w.Event('input')); } else $('#here').click();
-  await sleep(ms); if (!type.call) return [name, $('#hits').hidden ? '' : $('#hits').innerText.trim(), want];
-  return [name, ($('.way') ? ['h2', '.min', '.hint'].map(s => $(`.way ${s}`).textContent).join(' ') : `단추 ${$('.at .point').matches('.on') ? '켜짐' : '꺼짐'}`) + asked, want];
+  Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition: geo, watchPosition: () => { w.asked = true; return 0; }, clearWatch() {} } });
+  if (act.call) return [name, await act(w, $), want];
+  if (act) { $('#q').value = act; $('#q').dispatchEvent(new w.Event('input')); } else $('#here').click();
+  await sleep(ms); return [name, $('#hits').hidden ? '' : $('#hits').innerText.trim(), want];
 }));
 const f = document.createElement('iframe'), html = await (await fetch(site)).text(); f.srcdoc = html.replace(/src="[^"]*app\.js"/, `src="${site}none.js"`); document.querySelector('#see').append(f); await sleep(1500);
 said.push(['단추를 움직이는 파일이 안 옴', f.contentDocument.querySelector('.late')?.innerText ?? '', /못 받음/]);
