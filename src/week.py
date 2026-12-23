@@ -15,7 +15,8 @@ from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).parent.parent
 OUT, STATUS = ROOT/'data/weeks', ROOT/'data/status.json'
-WEEKS, LIMIT = 4, 900     # 최근 4주. 하루 1,000번 한도 안에서 하루에 받는 질문 수
+WEEKS, LIMIT = 4, 900     # 최근 4주. 하루에 받는 질문 수. 50개를 한 번에 받아도 50번으로 세고, 하루 한도는 1,000번
+KST = datetime.timezone(datetime.timedelta(hours=9))
 API = 'https://www.genrank.com/api/v2'
 LEAVES = {'places-dining', 'places-dining-korean', 'places-dining-chinese', 'places-dining-japanese', 'places-dining-western'}
 AI = {'openai': 'ChatGPT', 'anthropic': 'Claude', 'google': 'Gemini', 'serpapi/google-ai-overview': '구글 AI 개요', 'serpapi/naver-ai-overview': '네이버 AI 브리핑', 'serpapi/naver-ai-mode': '네이버 AI탭'}
@@ -133,6 +134,7 @@ def save(results, regions):
     print(f"{f['week']} 답 {f['answers']:,}개, 식당 {len(P):,}곳, 줄 이야기 {sum(bool(p['queue']) for p in P)}곳, 값 {sum(bool(p['price']) for p in P):,}곳, 주소 {sum(bool(p['roads']) for p in P):,}곳", flush=True)
 
 def fetch():
+    if datetime.datetime.now(KST).weekday() == 6: return print('일요일은 GenRank.com이 측정하는 날이라 한도가 100번. 내일 받음')
     weeks = [r['week_start'] for r in get('/runs', scope='regional')['runs'] if r['status'] == 'completed'][:WEEKS]
     for old in OUT.glob('*.json'):
         if old.stem not in weeks: old.unlink()
@@ -159,5 +161,5 @@ if __name__ == '__main__':
     try: fetch()
     except urllib.error.HTTPError as e: error = WHY.get(e.code, f'GenRank.com 오류 {e.code}')
     except (urllib.error.URLError, TimeoutError): error = 'GenRank.com에 연결 안 됨'
-    STATUS.write_text(json.dumps({'day': str(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()), 'error': error}, ensure_ascii=False), encoding='utf-8')
+    STATUS.write_text(json.dumps({'day': str(datetime.datetime.now(KST).date()), 'error': error}, ensure_ascii=False), encoding='utf-8')
     print(error or '받기 끝'); sys.exit(bool(error) and not any(OUT.glob('*.json')))
