@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>화면 폭마다 재기</title>
+<!-- 저장소 맨 위에서 BASE=/site/ node src/build.mjs 와 python -m http.server 5097 을 돌리고 http://localhost:5097/tests/phone.html 을 연다 -->
+<style>body{margin:12px;font:14px/1.5 system-ui;background:#dededc}#see{display:flex;gap:14px}iframe{border:0;background:#fff;flex:none}table{border-collapse:collapse;background:#fff;margin-top:14px}td,th{border:1px solid #999;padding:3px 9px;text-align:left}.bad{background:#ffd0d0}</style>
+<div id="see"></div><table id="table"></table>
+<script type="module">
+const site = new URL('../site/', location.href), first = (await (await fetch(new URL('search.json', site))).json()).find(r => r[1] === '우진해장국')[0];
+const pages = [['첫 화면', ''], ['맛집', `m/${first}/`], ['동네', 'a/seoul-seongdong/'], ['종류', 'a/seoul-seongdong/japanese/'], ['고르는 법', 'how/']], widths = [320, 360, 390, 412, 768, 1280];
+const open = (path, w, h, where) => new Promise(done => { const f = document.createElement('iframe'); f.width = w; f.height = h; f.onload = () => setTimeout(() => done(f), 350); f.src = new URL(path, site); where.append(f); });
+for (const i of new URLSearchParams(location.search).get('see')?.split(',') ?? [0, 1, 2]) await open(pages[i]?.[1] ?? i, 390, 690, see);
+const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const back = e => { for (; e; e = e.parentElement) { const c = e.ownerDocument.defaultView.getComputedStyle(e).backgroundColor; if (!/, 0\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
+if (!new URLSearchParams(location.search).has('see')) {
+  table.innerHTML = '<tr><th>폭<th>화면<th>옆으로 넘침<th>가장 작은 글자<th>가장 낮은 단추<th>가장 낮은 대비<th>첫 화면(폭 390이면 690까지)에 보이는 것';
+  for (const w of widths) for (const [name, path] of pages) {
+    const f = await open(path, w, 690, document.body), d = f.contentDocument, css = e => f.contentWindow.getComputedStyle(e), shown = e => e.offsetParent && !e.closest('svg');
+    const text = [...d.querySelectorAll('body *')].filter(e => shown(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
+    const tap = [...d.querySelectorAll('button,input,.act a,.rows li>a:first-child,.kinds a,nav a,.areas a')].filter(shown).map(e => e.getBoundingClientRect().height);
+    const over = d.documentElement.scrollWidth - w, font = Math.min(...text.map(e => parseFloat(css(e).fontSize))), low = Math.min(...tap), ratio = Math.min(...text.map(e => { const [a, b] = [lum(css(e).color), lum(back(e))].sort((x, y) => y - x); return (a + .05) / (b + .05); }));
+    const above = [['제목', 'h1'], ['길 그림', '#street'], ['줄 길이', '#wait'], ['몇 분 빠름', '#gain'], ['첫 간판', '.board h3'], ['첫 줄', '.rows li']].filter(([, s]) => d.querySelector(s)?.offsetParent && d.querySelector(s).getBoundingClientRect().bottom <= 690).map(x => x[0]);
+    table.insertAdjacentHTML('beforeend', `<tr><td>${w}<td>${name}<td class="${over > 0 ? 'bad' : ''}">${Math.max(over, 0)}px<td>${font}px<td class="${low < 44 ? 'bad' : ''}">${low.toFixed(0)}px<td class="${ratio < 4.5 ? 'bad' : ''}">${ratio.toFixed(1)}:1<td>${above.join(', ')}`); f.remove();
+  }
+  document.title = '다 쟀음';
+}
+</script>

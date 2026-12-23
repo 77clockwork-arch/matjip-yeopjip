@@ -1,0 +1,42 @@
+"""답을 읽는 규칙과, 이름만으로 찾은 자리가 맞는지 본다. 자리는 AI 답에 주소가 적힌 식당으로 맞춰 본다.  python tests/test_places.py"""
+import csv, gzip, json, pathlib, sys
+from collections import defaultdict
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent/'src'))
+from pair import ROOT, find, inside, merge, meters, unite, walk
+from shops import norm, road
+from week import blocks, dishes, queue, won
+
+assert road('서울특별시 용산구 백범로 90길 46 1층') == '백범로90길 46' and road('마포구 숭문길 22-3 (염리동)') == '숭문길 22-3'
+assert won('뇨끼는 24,000원, 1인 2만~8만원대') == [24000, 20000] and won('1만 2천 원') == [12000] and won('4.5만원') == [45000]
+assert queue(['몽탄: 웨이팅이 긴 편입니다.', '대기 공간이 있어요.', '웨이팅 없이 먹을 수 있어요.', '다대기가 들어가요.'], '몽탄') == '웨이팅이 긴 편입니다.'
+assert dishes('돼지국밥과 돈까스') == ['돼지국밥', '돈가스']
+told = blocks('### 추천\n- **가집** (종로): 국수 8,000원\n  - 웨이팅 있음\n- **나집**: 밥\n\n방문 전 확인하세요. 가집은 붐벼요.', ['가집', '나집'])
+assert told['가집'] == ['가집 (종로): 국수 8,000원', '웨이팅 있음'] and told['나집'] == ['나집: 밥']
+assert walk(515) == 10
+one = {'slug': 'a', 'asks': ['q'], 'roads': [], 'dishes': [], 'near': [], 'price': None}
+m = merge([{'week': '2', 'places': [{**one, 'by': ['x'], 'queue': None}]}, {'week': '1', 'places': [{**one, 'by': ['x', 'y'], 'queue': ['줄', 'x']}]}])[0]
+assert m['by'] == ['x'] and m['seen'] == '2' and m['queue'] == ['줄', 'x', '1'] and m['lines'] == ['1']
+shop = {**m, 'area': 'x', 'road': '군자로 14', 'found': '이름'}
+assert len(unite([{**shop, 'name': '오사이초밥 건대본점', 'shop': '오사이초밥 '}, {**shop, 'name': '오사이초밥', 'shop': '오사이 '}, {**shop, 'name': '다른집', 'shop': '다른집 '}])) == 2
+
+week = json.loads(max((ROOT/'data/weeks').glob('*.json')).read_text(encoding='utf-8')); bygu = defaultdict(list)
+for r in csv.reader(gzip.open(ROOT/'data/shops.csv.gz', 'rt', encoding='utf-8', newline='')):
+    bygu[(r[3], r[4])].append(dict(zip(('name', 'branch', 'kind', 'sido', 'gu', 'dong', 'road'), r[:7]), at=(float(r[7]), float(r[8]))))
+good = lost = 0; wrong = []
+for area in week['areas']:
+    byname, byroad = defaultdict(list), defaultdict(list)
+    for (sido, gu), L in bygu.items():
+        for s in L if inside(area, sido, gu) else []:
+            n = norm(s['name']); byname[n].append(s); byroad[s['road']].append(s)
+            if s['branch']: byname[n + norm(s['branch'])].append(s)
+            for i in range(3, len(n)): byname['^' + n[:i]].append(s)
+    for p in week['places']:
+        if p['area'] != area['slug'] or not p['roads']: continue
+        true, how = find(p, byname, byroad)
+        if how != '주소와 이름': continue
+        s, by = find({**p, 'roads': []}, byname, byroad, norm(area['name']))
+        if not s: lost += 1
+        elif meters(s['at'], true['at']) <= 200: good += 1
+        else: wrong.append((p['name'], s['name'], s['dong'], true['dong']))
+print(f'이름만으로 찾음 {good+len(wrong)}, 맞음 {good}, 틀림 {len(wrong)} ({good/(good+len(wrong)):.1%}), 못 찾음 {lost}'); print(wrong[:12])
+assert good/(good+len(wrong)) > .95

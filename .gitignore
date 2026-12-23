@@ -1,0 +1,7 @@
+# GenRank.com의 답에서 뽑은 자료는 저장소에 두지 않는다. 매주 새로 받는다
+data/weeks/
+data/pairs.json
+data/og.json
+data/status.json
+site/
+__pycache__/
