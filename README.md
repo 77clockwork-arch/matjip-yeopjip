@@ -4,7 +4,7 @@
 
 https://77clockwork-arch.github.io/matjip-yeopjip/
 
-[휴대폰에서 써 보는 영상 33초](https://www.youtube.com/shorts/FznRG9xMJcY)
+[시연 영상 28초](https://www.youtube.com/shorts/V2B3Nb8RVRk), [갤럭시 S26에서 녹화한 첫 판 33초](https://www.youtube.com/shorts/FznRG9xMJcY)
 
 ![첫 화면, 맛집 페이지, 휴대폰이 옆집 쪽을 볼 때](docs/phone.png)
 
