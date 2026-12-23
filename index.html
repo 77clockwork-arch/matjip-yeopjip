@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
-   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판과 옆집 찾기 단추에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
    글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
    크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
    여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
@@ -25,19 +25,22 @@ h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray
 h2 { font-size: 26px; line-height: 1.25; }
 h2.small { font-size: 20px; }
 main > section { margin-top: 48px; }
-.two > section + section { margin-top: 20px; }
+.two > section + section { margin-top: 8px; }
 main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
 .logo { font-size: 22px; text-decoration: none; }
 .logo span { color: #6e6e6c; }
 nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
-.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub { margin: 6px 0 8px; color: var(--gray); }
 .sub a { margin-right: 6px; font-size: inherit; }
 .note { margin-top: 12px; font-size: 14px; color: var(--gray); }
 .late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
 
 /* 길 그림. 화면 끝에서 끝까지 */
+.at { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+.at button { padding: 0 12px; }
+.at + #street { margin-top: 0; }
 #street { margin: 8px -16px 0; }
 #street svg { display: block; width: 100%; height: auto; }
 .sign text { font-family: "Do Hyeon", sans-serif; }
@@ -69,8 +72,16 @@ nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
 .act { display: flex; flex-wrap: wrap; gap: 8px; }
 .note + .act { margin-top: 12px; }
 .act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act svg { flex: none; width: 20px; height: 20px; margin-right: 6px; fill: currentColor; }
 .act .point, .act .go { background: var(--ink); color: #fff; }
+.act .point.on { background: var(--bg); color: var(--fg); }
 .act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+/* 첫 단추도 간판. 화살표가 돌다가 앞을 보면 켜진다. 휴대폰을 돌릴 때 생기는 일 그대로 */
+#here { background: #ffd400; color: var(--ink); animation: light 3.2s; }
+#here svg { width: 30px; height: 30px; margin-right: 10px; animation: turn 3.2s; }
+@keyframes light { 0%, 78% { background: var(--ink); color: #fff; } }
+@keyframes turn { 0% { rotate: -140deg; } 32% { rotate: 80deg; } 58% { rotate: -40deg; } 80% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { #here, #here svg { animation: none; } }
 .act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
 
 form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }
@@ -87,6 +98,7 @@ form input::placeholder { color: #6b6b69; }
 .src { font-size: 14px; color: var(--gray); }
 .rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
 .rows .none { color: var(--gray); }
+.none .act { margin-top: 8px; }
 .seen { margin-top: 6px; color: var(--gray); }
 .seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
 .kinds a { margin: 0 18px 0 0; }
@@ -139,9 +151,9 @@ footer p { margin-bottom: 8px; }
 </head><body data-week="2026-12-20">
 <header><a class="logo" href="/matjip-yeopjip/"><span>맛집</span>옆집</a><nav><a href="/matjip-yeopjip/#areas">동네</a><a href="/matjip-yeopjip/how/">고르는 법</a></nav></header>
 <main><noscript><p class="late">자바스크립트 꺼짐. 동네 목록과 길찾기는 됨. 이름 찾기와 나침반은 안 됨.</p></noscript><div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 돌리면 싼 밥집 쪽에서 간판 켜짐</p>
-<p class="act"><button type="button" id="here" class="go">지금 여기서 옆집 찾기</button></p>
+<p class="act"><button type="button" id="here" class="go"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>지금 여기서 옆집 찾기</button></p>
 <form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul></section>
-<section><h2 class="small">제주 <a href="/matjip-yeopjip/m/5a1201ef/">우진해장국</a> 줄에 서 있다면</h2><figure id="street"><svg viewBox="0 29 390 203" role="img" aria-label="우진해장국 줄 60분, 서문국수까지 걸어서 3분"><defs><path id="p0" d="M0 -23a3.6 3.6 0 1 0 .01 0M-4 -7V-11a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p1" d="M0 -26a3.6 3.6 0 1 0 .01 0M-4 -7V-14a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p2" d="M0 -29a3.6 3.6 0 1 0 .01 0M-4 -7V-17a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/></defs>
+<section><div class="at"><h2 class="small">제주 <a href="/matjip-yeopjip/m/5a1201ef/">우진해장국</a> 줄 끝에서</h2><p class="act"><button type="button" class="point" style="--bg:#ffd400;--fg:#111"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>돌려 보기</button></p></div><figure id="street"><svg viewBox="0 29 390 203" role="img" aria-label="우진해장국 줄 60분, 서문국수까지 걸어서 3분"><defs><path id="p0" d="M0 -23a3.6 3.6 0 1 0 .01 0M-4 -7V-11a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p1" d="M0 -26a3.6 3.6 0 1 0 .01 0M-4 -7V-14a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/><path id="p2" d="M0 -29a3.6 3.6 0 1 0 .01 0M-4 -7V-17a4 4 0 0 1 8 0V-7h-1.2V0h-2.2v-7h-1.2v7h-2.2v-7z"/></defs>
 <g fill="#f1f1ef"><rect x="78" y="141" width="42" height="37"/><rect x="123" y="79" width="29" height="99"/><rect x="155" y="66" width="26" height="112"/><rect x="184" y="71" width="33" height="107"/><rect x="220" y="143" width="44" height="35"/><rect x="267" y="139" width="47" height="39"/><rect x="316" y="72" width="44" height="106"/><rect x="363" y="70" width="25" height="108"/></g>
 <rect x="8" y="62" width="60" height="116" fill="#d6d6d4"/><g fill="#ebebe9"><rect x="46" y="72" width="14" height="18"/><rect x="46" y="100" width="14" height="18"/><rect x="42" y="138" width="20" height="40" fill="#bdbdbb"/></g>
 <g class="sign"><rect x="13.0" y="71.0" width="28.0" height="99.0" fill="#6e6e6c"/><g font-size="18.0" fill="#fff" text-anchor="middle"><text x="27.0" y="90.5">우</text><text x="27.0" y="108.5">진</text><text x="27.0" y="126.5">해</text><text x="27.0" y="144.5">장</text><text x="27.0" y="162.5">국</text></g></g>

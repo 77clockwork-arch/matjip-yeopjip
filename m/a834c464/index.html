@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 맛집옆집 화면 규칙. 벽에 붙은 차림표와 세로간판에서 가져옴.
-   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
+   색      바탕 흰색, 글자 #111. 맛집과 줄은 회색. 색은 옆집 간판과 옆집 찾기 단추에만: 국수 노랑, 국물 빨강, 밥 파랑, 고기 검정, 그 밖 초록. 걷는 길은 #d0021b
    글꼴    간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴
    크기    40 제목, 28 간판, 22 메뉴와 값, 16 본문, 14 출처
    여백    옆 16, 묶음 사이 48. 묶음은 굵은 줄 하나로 가름
@@ -25,19 +25,22 @@ h1 small { display: block; font-size: 22px; letter-spacing: 0; color: var(--gray
 h2 { font-size: 26px; line-height: 1.25; }
 h2.small { font-size: 20px; }
 main > section { margin-top: 48px; }
-.two > section + section { margin-top: 20px; }
+.two > section + section { margin-top: 8px; }
 main > section { border-top: 3px solid var(--ink); padding-top: 14px; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 52px; }
 .logo { font-size: 22px; text-decoration: none; }
 .logo span { color: #6e6e6c; }
 nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
-.sub { margin: 6px 0 12px; color: var(--gray); }
+.sub { margin: 6px 0 8px; color: var(--gray); }
 .sub a { margin-right: 6px; font-size: inherit; }
 .note { margin-top: 12px; font-size: 14px; color: var(--gray); }
 .late { padding: 12px; margin-bottom: 16px; border: 2px solid var(--red); }
 
 /* 길 그림. 화면 끝에서 끝까지 */
+.at { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+.at button { padding: 0 12px; }
+.at + #street { margin-top: 0; }
 #street { margin: 8px -16px 0; }
 #street svg { display: block; width: 100%; height: auto; }
 .sign text { font-family: "Do Hyeon", sans-serif; }
@@ -69,8 +72,16 @@ nav a, .kinds a { display: inline-block; padding: 11px 0; margin-left: 18px; }
 .act { display: flex; flex-wrap: wrap; gap: 8px; }
 .note + .act { margin-top: 12px; }
 .act a, .act button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.act svg { flex: none; width: 20px; height: 20px; margin-right: 6px; fill: currentColor; }
 .act .point, .act .go { background: var(--ink); color: #fff; }
+.act .point.on { background: var(--bg); color: var(--fg); }
 .act .go { flex: 1; min-height: 54px; font: 400 24px/1.1 "Do Hyeon", sans-serif; }
+/* 첫 단추도 간판. 화살표가 돌다가 앞을 보면 켜진다. 휴대폰을 돌릴 때 생기는 일 그대로 */
+#here { background: #ffd400; color: var(--ink); animation: light 3.2s; }
+#here svg { width: 30px; height: 30px; margin-right: 10px; animation: turn 3.2s; }
+@keyframes light { 0%, 78% { background: var(--ink); color: #fff; } }
+@keyframes turn { 0% { rotate: -140deg; } 32% { rotate: 80deg; } 58% { rotate: -40deg; } 80% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { #here, #here svg { animation: none; } }
 .act [aria-pressed=true] { border-color: var(--red); color: var(--red); }
 
 form input { width: 100%; height: 50px; margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 18px; -webkit-appearance: none; appearance: none; }
@@ -87,6 +98,7 @@ form input::placeholder { color: #6b6b69; }
 .src { font-size: 14px; color: var(--gray); }
 .rows .head { border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-weight: 700; }
 .rows .none { color: var(--gray); }
+.none .act { margin-top: 8px; }
 .seen { margin-top: 6px; color: var(--gray); }
 .seen a { display: inline-block; padding: 10px 0; margin-left: 12px; }
 .kinds a { margin: 0 18px 0 0; }
@@ -154,7 +166,7 @@ footer p { margin-bottom: 8px; }
 </svg></figure>
 <label class="wait" for="wait"><span>예상 대기</span><output id="wait-out" for="wait">30분</output></label><input id="wait" type="range" min="10" max="120" step="5" value="30">
 <p id="gain">29분 빠름</p><p id="clock"><b>특별한식당 걸어서 1분</b><span>두루미 줄 30분</span></p></section>
-<section><h2>걸어서 갈 옆집</h2><ol class="board"><li style="--bg:#1550b5;--fg:#fff" class="on"><h3><button type="button">특별한식당</button><span>1분</span></h3><dl><div><dt>부추덮밥</dt><dd>6,400원</dd></div><div><dt>부추비빔밥</dt><dd>7,400원</dd></div></dl><p class="tag">AI 1곳 추천, 전포동 동천로132번길 10</p><p class="act"><button type="button" class="point">이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%ED%8A%B9%EB%B3%84%ED%95%9C%EC%8B%9D%EB%8B%B9,35.1606,129.06283" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EC%A0%84%ED%8F%AC%EB%8F%99%20%ED%8A%B9%EB%B3%84%ED%95%9C%EC%8B%9D%EB%8B%B9" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li><li style="--bg:#d8231a;--fg:#fff"><h3><button type="button">팔딱추어탕</button><span>3분</span></h3><dl><div><dt>추어탕</dt><dd>8,500원</dd></div></dl><p class="tag">AI 추천 없음, 전포동 동성로 132</p><p class="act"><button type="button" class="point">이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%ED%8C%94%EB%94%B1%EC%B6%94%EC%96%B4%ED%83%95,35.16089,129.06461" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EC%A0%84%ED%8F%AC%EB%8F%99%20%ED%8C%94%EB%94%B1%EC%B6%94%EC%96%B4%ED%83%95" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li><li style="--bg:#ffd400;--fg:#111"><h3><button type="button">옛날짜장</button><span>7분</span></h3><dl><div><dt>짬뽕</dt><dd>4,000원</dd></div><div><dt>탕수육</dt><dd>7,000원</dd></div></dl><p class="tag">AI 추천 없음, 부전동 중앙대로755번길 28</p><p class="act"><button type="button" class="point">이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%EC%98%9B%EB%82%A0%EC%A7%9C%EC%9E%A5,35.16064,129.05956" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EB%B6%80%EC%A0%84%EB%8F%99%20%EC%98%9B%EB%82%A0%EC%A7%9C%EC%9E%A5" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li></ol>
+<section><h2>걸어서 갈 옆집</h2><ol class="board"><li style="--bg:#1550b5;--fg:#fff" class="on"><h3><button type="button">특별한식당</button><span>1분</span></h3><dl><div><dt>부추덮밥</dt><dd>6,400원</dd></div><div><dt>부추비빔밥</dt><dd>7,400원</dd></div></dl><p class="tag">AI 1곳 추천, 전포동 동천로132번길 10</p><p class="act"><button type="button" class="point"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%ED%8A%B9%EB%B3%84%ED%95%9C%EC%8B%9D%EB%8B%B9,35.1606,129.06283" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EC%A0%84%ED%8F%AC%EB%8F%99%20%ED%8A%B9%EB%B3%84%ED%95%9C%EC%8B%9D%EB%8B%B9" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li><li style="--bg:#d8231a;--fg:#fff"><h3><button type="button">팔딱추어탕</button><span>3분</span></h3><dl><div><dt>추어탕</dt><dd>8,500원</dd></div></dl><p class="tag">AI 추천 없음, 전포동 동성로 132</p><p class="act"><button type="button" class="point"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%ED%8C%94%EB%94%B1%EC%B6%94%EC%96%B4%ED%83%95,35.16089,129.06461" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EC%A0%84%ED%8F%AC%EB%8F%99%20%ED%8C%94%EB%94%B1%EC%B6%94%EC%96%B4%ED%83%95" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li><li style="--bg:#ffd400;--fg:#111"><h3><button type="button">옛날짜장</button><span>7분</span></h3><dl><div><dt>짬뽕</dt><dd>4,000원</dd></div><div><dt>탕수육</dt><dd>7,000원</dd></div></dl><p class="tag">AI 추천 없음, 부전동 중앙대로755번길 28</p><p class="act"><button type="button" class="point"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-94 66-20H30V86H-30V-20H-66z"/></svg>이 집 쪽 가리키기</button><a href="https://map.kakao.com/link/by/walk/%EB%91%90%EB%A3%A8%EB%AF%B8,35.16049,129.06322/%EC%98%9B%EB%82%A0%EC%A7%9C%EC%9E%A5,35.16064,129.05956" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/%EB%B6%80%EC%A0%84%EB%8F%99%20%EC%98%9B%EB%82%A0%EC%A7%9C%EC%9E%A5" target="_blank" rel="noopener">네이버 지도</a><button type="button" class="went">여기로 감</button></p></li></ol>
 <p class="note">값은 2026년 9월 30일 명단 기준. 오늘 영업은 지도에서 확인.</p><p class="act"><button type="button" id="share" class="go">일행에게 보내기</button></p></section></div>
 <section class="said"><h2>AI 답에 나온 두루미</h2><dl>
 <div><dt>추천한 AI</dt><dd>6곳 중 1곳. Claude<small>12월 13일 주 측정</small></dd></div>
