@@ -60,7 +60,7 @@ async function point(list, i, from, place) {
   const d = document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'way' }));
   let head = null, here = from, live = false, on = false, off = () => {};
   const show = () => {
-    const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < 15 || near);
+    const n = list[i], a = turned(bearing(here, n.at) - (head ?? 0)), near = live && meters(here, n.at) < 30, face = head !== null && (Math.abs(a) < (on ? 25 : 15) || near);      // 켜진 뒤에는 25도까지 봐준다. 경계에서 깜박이지 않게
     d.querySelector('svg').style.rotate = `${near ? 180 : a}deg`; d.querySelector('.min').textContent = near ? '도착' : `${walk(here, n.at)}분`;
     d.querySelector('.far').textContent = `${side(bearing(here, n.at))} ${Math.round(meters(here, n.at) * 1.3 / 10) * 10}m`;
     d.querySelector('.hint').textContent = near ? '간판 찾기' : head === null ? `${live ? '내 자리' : place + ' 앞'}에서 본 쪽. 화면 위가 북쪽` : face ? '이쪽' : a > 0 ? '오른쪽으로 돌기' : '왼쪽으로 돌기';
