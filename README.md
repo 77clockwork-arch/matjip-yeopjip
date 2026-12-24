@@ -1,6 +1,6 @@
 # 맛집옆집
 
-맛집 줄에 서 있을 때, 걸어서 갈 싼 밥집을 간판으로 가리키는 휴대폰 웹.
+맛집 줄에 서 있을 때, 걸어서 갈 싼 밥집을 간판으로 가리키는 휴대폰 웹. 맛집은 [GenRank.com](https://www.genrank.com) API로 받은 AI 답에서, 밥집은 나라가 낸 명단에서 고른다.
 
 https://77clockwork-arch.github.io/matjip-yeopjip/
 
@@ -8,16 +8,43 @@ https://77clockwork-arch.github.io/matjip-yeopjip/
 
 ![첫 화면, 맛집 페이지, 휴대폰이 옆집 쪽을 볼 때](docs/phone.png)
 
+## 돌리기
+
+파이썬 3.12와 노드 24. 설치할 것은 공유 그림을 그리는 Pillow 하나. 열쇠는 [GenRank.com API](https://www.genrank.com/data/api)에서 받는다.
+
+```
+GENRANK_API_KEY=... python src/week.py      # 새 주의 답을 받아 식당, 줄 이야기, 값을 뽑는다
+python src/pair.py                          # 자리를 찾고 옆집을 고른다
+BASE=/ node src/build.mjs                   # site/에 페이지를 만든다
+pip install pillow && python src/og.py      # 공유 그림
+python tests/test_places.py                 # 이름만으로 찾은 자리가 주소와 맞는지 (12월 20일 주에 97.7%)
+node tests/site.mjs                         # 모든 페이지의 제목, 링크, 측정 주
+python -m http.server 8000 -d site
+```
+
+[.github/workflows/week.yml](.github/workflows/week.yml)이 날마다 새 주가 있는지 보고, 있으면 위 순서대로 돌려 배포한다.
+
+## GenRank API를 쓴 곳
+
+| 경로 | 쓰는 곳 | 화면에 보이는 것 |
+|---|---|---|
+| `GET /runs` | `fetch` | 측정한 주. 새 주가 있을 때만 다음을 부른다 |
+| `GET /regions` | `fetch` | 동네 75곳 |
+| `GET /questions/results` | `fetch` | 이번 주 추천한 AI, 줄 이야기, 답에 적힌 값 |
+| `GET /questions/{slug}/results` | `fetch` | 지난 주 답. ‘줄 이야기 3주 중 2주’ |
+
+모두 [src/week.py](src/week.py)에 있고 깃허브 작업에서만 부른다. 열쇠는 깃허브 비밀값에 있고 브라우저로 가지 않는다. 받은 주는 저장해 두고, 새 주가 나왔을 때만 다시 받는다.
+
 ## 쓰는 사람과 때
 
 일행과 맛집에 갔는데 앞에 서른 명이 서 있다. 한 사람은 더 못 기다리겠다고 한다. 지도를 열면 다른 맛집이 나오고 거기도 줄이다. 지금 줄 선 집 이름을 넣으면 걸어서 몇 분 거리의 8,000원대 밥집이 나온다. 휴대폰을 돌리면 그쪽에서 화면이 간판 색으로 켜진다.
 
 - 기다릴 수 있는 시간이 30분까지라는 사람 78% ([조사](https://www.wikitree.co.kr/articles/1167166))
-- 올해 1~8월 점심 웨이팅 45.3% 증가 ([캐치테이블](https://www.wikitree.co.kr/articles/1160940))
+- 2026년 1~8월 점심 웨이팅 45.3% 증가 ([캐치테이블](https://www.wikitree.co.kr/articles/1160940))
 
 ## 다른 점
 
-- AI가 추천한 식당에서 출발해, AI가 추천하지 않은 집에 도착한다. 옆집 2,874곳 중 AI가 추천한 집은 141곳
+- AI가 추천한 식당에서 출발해, AI가 추천하지 않은 집에 도착한다
 - 결과는 길 그림 한 장. 기다리는 시간과 걷는 시간을 같은 자로 그린다
 - 휴대폰 나침반과 위치로 옆집 쪽을 가리킨다
 - 카메라로 보면 거리는 회색이고, 색이 있는 것은 저마다의 쪽에 걸린 옆집 간판뿐이다
@@ -27,17 +54,17 @@ https://77clockwork-arch.github.io/matjip-yeopjip/
 | 항목 | 화면 | 코드 |
 |---|---|---|
 | 독창성 | 첫 화면 ‘돌려 보기’, 그 안의 ‘카메라로 보기’, 길 그림 | [app.js](src/app.js)의 `compass`, `point`, `look`, `hang`, [street.mjs](src/street.mjs) |
-| 데이터 | 첫 화면 ‘AI가 줄 선다고 한 480곳, 몇 분인지 적힌 곳은 6곳’, ‘AI 여럿이 추천한 집일수록 줄’ | [week.py](src/week.py)의 `queue`, `minutes`, [pair.py](src/pair.py)의 `timed`, `crowd` |
+| 데이터 | 첫 화면 ‘AI가 줄 선다고 한 곳’ 가운데 몇 분인지까지 적힌 집, ‘AI 여럿이 추천한 집일수록 줄’ | [week.py](src/week.py)의 `queue`, `minutes`, [pair.py](src/pair.py)의 `timed`, `crowd` |
 | 사용자와 문제 | 첫 화면 첫 줄, 아무것도 넣지 않고 눌러 보는 ‘돌려 보기’, ‘지금 여기서 옆집 찾기’, ‘지난번 본 집’, ‘이번 주 새로 줄 이야기가 나온 집’ | 위의 ‘쓰는 사람과 때’, 아래 ‘다시 여는 때’ |
 | 핵심 기능 | 맛집 페이지에서 예상 대기, 간판 고르기, 가리키기, 길찾기, 일행에게 보내기 | [app.js](src/app.js) |
 | 디자인 | 모든 페이지. 회색은 줄, 색은 옆집 간판. 꾸밈 규칙은 페이지마다 첫 HTML의 `<style>`에 있다 | 아래 ‘화면 규칙’, [style.css](src/style.css), [폭마다 잰 표](docs/phone.md) |
 | 검색 노출 | 맛집, 옆집, 동네, 질문마다 주소와 제목과 공유 그림. `sitemap.xml` | [build.mjs](src/build.mjs)의 `page`, [og.py](src/og.py) |
-| GenRank 연결 | 줄마다 ‘AI 5곳 추천 … 12월 20일 주’가 GenRank.com 링크 | [build.mjs](src/build.mjs)의 `gen`, `source` |
+| GenRank 연결 | 식당, 줄 이야기, 값마다 붙은 ‘12월 20일 주, GenRank.com’. 누르면 그 식당의 GenRank.com 페이지가 열린다. 목록에는 질문과 동네 페이지 링크가 있다 | [build.mjs](src/build.mjs)의 `gen`, `source`, `cite` |
 | 안정성 | 빈 결과, 느린 응답, 받기 실패, API 오류마다 다른 안내 | 아래 ‘안 될 때 화면에 나오는 말’, [app.js](src/app.js) 맨 위 `SAY`, [week.py](src/week.py)의 `fetch` |
 
 ## 데이터에서 찾은 것
 
-2026년 12월 6일 주부터 20일 주까지, 75개 동네 식당 질문의 AI 답 4,748개를 셌다.
+2026년 12월 6일 주부터 20일 주까지, 75개 동네 식당 질문의 AI 답 4,748개를 셌다. 사이트에는 새 주가 나올 때마다 다시 센 숫자가 나온다.
 
 ### AI가 줄 선다고 한 480곳, 몇 분인지 적힌 곳은 6곳
 
@@ -64,7 +91,8 @@ AI는 줄 서는 집을 추천하면서 얼마나 기다리는지는 알려 주�
 
 - 많이 언급돼서 생긴 차이인지 보려고 언급 한 번마다 다시 셌고, 그래도 여섯 배쯤 차이가 난다
 - 줄 이야기가 있고 위치를 찾은 식당 366곳 중 246곳은 걸어서 10분 안에 옆집이 있다. 서울은 AI가 추천한 식당의 87%
-- 이번 주 맛집 이름 9,313개 중 4,306개는 지난주에 없던 이름이다
+- 옆집 2,874곳 중 AI가 추천한 집은 141곳이다
+- 12월 20일 주에 나온 맛집 이름 9,313개 중 4,306개는 그 전주에 없던 이름이다
 - 한 끼 값의 가운데 값은 AI 답에 15,000원, 그 옆집은 8,000원
 
 ‘웨이팅은 확인해 보세요’처럼 줄이 있다는 말이 아닌 문장은 뺐다. 세는 코드: [src/week.py](src/week.py)의 `queue`, [src/pair.py](src/pair.py)의 `timed`, `crowd`
@@ -84,17 +112,6 @@ AI는 줄 서는 집을 추천하면서 얼마나 기다리는지는 알려 주�
 - 안드로이드 크롬에서는 첫 화면 아래 ‘홈 화면에 추가’로 아이콘을 둔다
 - ‘이번 주 새로 줄 이야기가 나온 집’은 매주 바뀐다
 - ‘여기로 감’을 누를 때마다 지금까지 안 선 줄이 쌓인다
-
-## GenRank API를 쓴 곳
-
-| 경로 | 쓰는 곳 | 화면에 보이는 것 |
-|---|---|---|
-| `GET /runs` | `fetch` | 측정한 주. 새 주가 있을 때만 다음을 부른다 |
-| `GET /regions` | `fetch` | 동네 75곳 |
-| `GET /questions/results` | `fetch` | 이번 주 추천한 AI, 줄 이야기, 답에 적힌 값 |
-| `GET /questions/{slug}/results` | `fetch` | 지난 주 답. ‘줄 이야기 3주 중 2주’ |
-
-모두 [src/week.py](src/week.py)에 있고 깃허브 작업에서만 부른다. 열쇠는 깃허브 비밀값에 있고 브라우저로 가지 않는다. 받은 주는 저장해 두고, 새 주가 나왔을 때만 다시 받는다.
 
 ## 주소
 
@@ -145,22 +162,6 @@ AI는 줄 서는 집을 추천하면서 얼마나 기다리는지는 알려 주�
 | 없는 주소 | 이번 주 AI 답에서 빠진 맛집일 수 있음. |
 
 [tests/trouble.html](tests/trouble.html)이 이 일들을 일부러 만들어 화면에 나온 말을 견준다. 지어낸 나침반과 카메라를 넣어 간판이 걸린 자리와, 닫거나 다른 앱으로 가면 카메라가 꺼지는 것도 본다. 카메라 화면은 저장하지도 보내지도 않는다. 꾸밈 규칙이 첫 HTML에 있고 글꼴을 기다리지 않아서, 연결이 느려도 글과 길 그림은 바로 뜬다.
-
-## 돌리기
-
-파이썬 3.12와 노드 24. 설치할 것은 공유 그림을 그리는 Pillow 하나.
-
-```
-GENRANK_API_KEY=... python src/week.py      # 새 주의 답을 받아 식당, 줄 이야기, 값을 뽑는다
-python src/pair.py                          # 자리를 찾고 옆집을 고른다
-BASE=/ node src/build.mjs                   # site/에 페이지를 만든다
-pip install pillow && python src/og.py      # 공유 그림
-python tests/test_places.py                 # 이름만으로 찾은 자리가 주소와 맞는지 (97.7%)
-node tests/site.mjs                         # 모든 페이지의 제목, 링크, 측정 주
-python -m http.server 8000 -d site
-```
-
-[.github/workflows/week.yml](.github/workflows/week.yml)이 날마다 새 주가 있는지 보고, 있으면 위 순서대로 돌려 배포한다.
 
 ## 자료와 도구
 

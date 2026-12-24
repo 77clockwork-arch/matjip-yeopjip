@@ -1,3 +1,4 @@
+// 화면에서 움직이는 것 모두: 이름 찾기, 내 자리, 길 그림과 예상 대기, 나침반과 카메라, 보내기, 안 선 줄 기록
 import { street, arrow, esc, short, tone } from './street.mjs';
 
 // 안 될 때 화면에 나오는 말. 3초가 넘으면 느리다고, 20초가 넘으면 못 받았다고 알린다. tests/trouble.html이 일부러 만들어 본다

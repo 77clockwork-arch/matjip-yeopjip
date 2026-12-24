@@ -9,6 +9,7 @@ for (const f of html) {
   assert(!/grk_/.test(s), `${f}: 열쇠`);
   if (!f.startsWith('404')) assert(/<h1>/.test(s) && /genrank\.com\/ko-kr\/(e|q|c)\//.test(s) && /\d+월 \d+일 주/.test(s) && !/noindex/.test(s), `${f}: 제목, GenRank 링크, 측정 주`);
   for (const [, to] of s.matchAll(/href="(\/[^"#]*)/g)) { links++; const at = to.slice(BASE.length); assert(to.startsWith(BASE) && have.has(at.endsWith('/') || !at ? at + 'index.html' : at), `${f}: 없는 주소 ${to}`); }
+  for (const [, say] of s.matchAll(/<a[^>]* href="https:\/\/www\.genrank\.com[^"]*"[^>]*>([^<]*)</g)) assert(/GenRank\.com|질문/.test(say), `${f}: GenRank로 간다고 적히지 않은 링크 ${say}`);
   titles.set(title, (titles.get(title) ?? 0) + 1);
 }
 for (const f of files.filter(f => /\.(m?js|json|css)$/.test(f))) assert(!/grk_/.test(fs.readFileSync(path.join(OUT, f), 'utf8')), `${f}: 열쇠`);
