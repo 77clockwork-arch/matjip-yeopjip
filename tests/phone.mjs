@@ -18,6 +18,7 @@ const HOME = `http://127.0.0.1:${server.address().port}`;
 
 // 크롬을 켜고 탭마다 말을 건다
 const exe = process.env.CHROME ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f));
+if (!exe) { console.error('크롬을 못 찾음. CHROME=크롬_파일의_경로를 앞에 붙여 다시 돌리기'); process.exit(1); }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-')), chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--mute-audio', '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4', ...process.env.CI ? ['--no-sandbox'] : [], 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
 const ws = new WebSocket(await new Promise((ok, no) => { let s = ''; chrome.stderr.on('data', d => { s += d; const m = s.match(/DevTools listening on (ws:\S+)/); if (m) ok(m[1]); }); chrome.on('exit', c => no(Error(`크롬 꺼짐 ${c} ${s.slice(-300)}`))); }));
 await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
