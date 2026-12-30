@@ -84,7 +84,7 @@ def unite(houses):
     return list(one.values())
 
 def main():
-    weeks = [w for f in sorted((ROOT/'data/weeks').glob('*.json'), reverse=True) if (w := json.loads(f.read_text(encoding='utf-8')))['places']]
+    weeks = [w for f in sorted((ROOT/'data/weeks').glob('*.json'), reverse=True) if (w := json.loads(f.read_text(encoding='utf-8').replace('\\\\~', '~')))['places']]      # 전에 저장한 주에는 물결표 앞에 빗금이 남아 있다
     places = merge(weeks)
     shops = [dict(zip(('name', 'branch', 'kind', 'sido', 'gu', 'dong', 'road'), r[:7]), at=(float(r[7]), float(r[8]))) for r in csv.reader(gzip.open(ROOT/'data/shops.csv.gz', 'rt', encoding='utf-8', newline=''))]
     bygu = defaultdict(list)

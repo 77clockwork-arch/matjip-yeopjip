@@ -2,7 +2,7 @@
 //   node src/build.mjs              깃허브 페이지용
 //   BASE=/ node src/build.mjs       이 컴퓨터에서 볼 때
 import fs from 'node:fs'; import path from 'node:path';
-import { street, crowd, arrow, esc, short, tone } from './street.mjs';
+import { street, crowd, mass, arrow, esc, short, tone } from './street.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..'), OUT = path.join(ROOT, 'site');
 const BASE = process.env.BASE ?? '/matjip-yeopjip/', SITE = process.env.SITE ?? 'https://77clockwork-arch.github.io/matjip-yeopjip/';
@@ -14,7 +14,7 @@ const gen = { brand: h => `${GEN}e/${encodeURIComponent(h.slug)}`, area: a => `$
 const leaves = (h, slug) => Object.keys(LEAF).filter(k => h.asks.some(q => q === `${LEAF[k][1]}--${slug}`));
 const LEAF = { 한식: ['korean', 'places-dining-korean'], 중식: ['chinese', 'places-dining-chinese'], 일식: ['japanese', 'places-dining-japanese'], 양식: ['western', 'places-dining-western'] };
 const WAIT = 30, start = h => h.wait ?? WAIT;     // AI 답에 몇 분인지 적혀 있으면 그 시간, 없으면 기다릴 수 있는 시간으로 가장 많이 답한 값
-const CSS = fs.readFileSync(path.join(ROOT, 'src/style.css'), 'utf8').replaceAll('\r', '');      // 페이지마다 넣어 첫 화면이 파일 하나로 뜬다
+const CSS = ['phone', 'wide'].map(n => fs.readFileSync(path.join(ROOT, `src/${n}.css`), 'utf8')).join('').replaceAll('\r', '');      // 페이지마다 넣어 첫 화면이 파일 하나로 뜬다
 const lead = c => c.menu.find(([n]) => !/곱빼기|\(대\)|특/.test(n)) ?? c.menu[0], mid = a => a.sort((x, y) => x - y)[a.length >> 1];
 const pages = [], cards = [];
 // 이름이 같은 가게가 여럿이면 동, 길 이름까지 붙여 제목이 겹치지 않게 한다
@@ -118,6 +118,11 @@ for (const h of H) for (const n of h.next) (beside.get(n.id) ?? beside.set(n.id,
 const cheapTitle = unique([...beside.keys()].map(id => cheap.get(id)), c => `${c.dong} ${short(c.name)}`, c => `${c.gu} ${c.dong} ${short(c.name)}`, c => `${c.gu} ${c.road} ${short(c.name)}`);
 for (const [id, near] of beside) yeopjip(cheap.get(id), near.sort((x, y) => x[1] - y[1]));
 
+// 줄을 말한 답과, 그 답에 적힌 걷는 시간이 어디서 잰 것인지. 문장을 다 읽은 주만 센다 (src/walks.py)
+const { weeks: W, walks } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/walks.json'), 'utf8')), read = Object.keys(W).filter(w => walks.every(x => x.week !== w || x.from)).sort();
+const sum = k => read.reduce((n, w) => n + W[w][k], 0), told = walks.filter(x => read.includes(x.week)), places = Object.entries(Object.groupBy(told, x => x.from)).sort((a, b) => b[1].length - a[1].length), away = told.filter(x => x.from === '다른 집').length;
+const spoke = `${week(read[0])}부터 ${week(read.at(-1))}까지`, only = places.map(([k, L], i) => `${k}${i ? '' : '에서 잰 것'} ${L.length}번`).join(', ');
+
 // 첫 화면
 const near7 = H.filter(h => h.next[0].walk <= 7).sort(rank), hero = near7.find(h => short(h.name) === '우진해장국') ?? near7[0], ha = areas.get(hero.areas[0]).name;
 const fresh = near7.filter(h => h.lines[0] === D.week && h.lines.length === 1 && h !== hero).slice(0, 6), always = near7.filter(h => h !== hero).slice(0, 6);
@@ -133,10 +138,11 @@ const typical = a => mid(by.get(a.slug).map(h => h.next[0]?.walk ?? 99));
 page('', {
   title: '맛집옆집 | 줄 서기 싫은 날, 걸어서 갈 싼 밥집', text: `맛집 줄 끝에서 휴대폰을 돌리면 걸어서 갈 수 있는 8,000원대 밥집 쪽을 가리킴. 서울은 AI가 추천한 식당의 ${ten}%가 10분 안에 옆집 있음.`,
   data: data(hero), card: card(hero, 60),
-  body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 돌리면 싼 밥집 쪽에서 간판 켜짐</p>
-<p class="act"><button type="button" id="here" class="go">${arrow}지금 여기서 옆집 찾기</button></p>
-<form id="find" role="search"><input id="q" type="search" placeholder="지금 줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul><p class="scan">${fs.readFileSync(path.join(ROOT, 'src', 'qr.svg'), 'utf8').trim()}휴대폰으로 열기</p></section>
-<section><div class="at"><div><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄 끝에서</h2><a class="src" href="${gen.brand(hero)}">${from(hero.seen)}</a></div><p class="act"><button type="button" class="point" ${paint(cheap.get(hero.next[0].id))}>${arrow}돌려 보기</button></p></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
+  body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 들고 돌면 그쪽 싼 밥집 간판이 켜짐</p>
+<p class="act"><button type="button" class="point big" ${paint(cheap.get(hero.next[0].id))}>${arrow}<span>돌려 보기</span></button></p>
+<form id="find" class="act" role="search"><button type="button" id="here">지금 여기서 옆집 찾기</button><input id="q" type="search" placeholder="줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul><p class="scan">${fs.readFileSync(path.join(ROOT, 'src', 'qr.svg'), 'utf8').trim()}휴대폰으로 열기</p></section>
+<section><div class="at"><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄 끝에서</h2><a class="src" href="${gen.brand(hero)}">${from(hero.seen)}</a></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
+<section class="count"><div><h2>AI 답 <b>${num(sum('lined'))}개</b>가 줄을 말함</h2>${mass(sum('lined'), 360)}</div><div><h2>그 줄에서 걸어서 몇 분이면 다른 집이 있는지 말한 답은 <b>${num(away)}개</b></h2><p class="note">답에 적힌 가는 시간과 거리는 ${told.length}번. ${only}. 식당 답 ${num(sum('answers'))}개를 셈. ${spoke} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></div></section>
 <div class="lists"><section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
 <section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section></div>
 <section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p><p class="act"><button type="button" id="keep" hidden>홈 화면에 추가</button></p></section>
@@ -147,6 +153,7 @@ page('', {
 page('how/', {
   title: '옆집 고르는 법 | 맛집옆집', text: `맛집은 AI 6곳의 최근 ${D.weeks}주 답에서, 옆집은 나라 명단 두 개에 모두 있는 밥집에서 고름.`, card: card(hero, 30),
   body: `<h1>옆집 고르는 법</h1><h2>맛집</h2><ul class="plain"><li><a href="${gen.all}">GenRank.com</a>이 매주 AI 6곳에 묻는 ${num(D.areas.length)}개 동네의 식당 질문. 최근 ${D.weeks}주 답 ${num(D.answers)}개</li><li>답에 나온 이름 ${num(D.named)}개 중 위치를 찾은 식당 ${num(D.houses.length)}곳</li>${D.keep ? `<li>이번 주 이름 ${num(D.now)}개 중 지난주에도 나온 것은 ${num(D.keep)}개. 그래서 매주 새로 받음</li>` : ''}<li>‘줄 이야기’는 AI 답에 웨이팅이나 대기가 적힌 것</li></ul>
+<h2>AI 답에 적힌 거리</h2><ul class="plain"><li>${spoke} 식당 답 ${num(sum('answers'))}개 중 줄을 말한 답 ${num(sum('lined'))}개</li><li>그 답에 적힌 가는 시간과 거리는 ${told.length}번. ${only}</li><li>줄 선 집에서 다른 집까지 잰 것 ${away}번. 문장은 <a href="https://github.com/77clockwork-arch/matjip-yeopjip/blob/main/data/walks.json">하나씩 읽고 적은 목록</a>에 있음</li></ul>
 <h2>옆집</h2><ul class="plain"><li>시·군·구가 값과 위생을 보고 정한 착한가격업소</li><li>12,000원 이하 한 끼 메뉴가 있는 집</li><li>전국 상가 명단의 같은 주소에 같은 이름이 있는 집 ${num(D.cheap.length)}곳</li><li>걸어서 15분 안에서 가까운 순서로 셋. 맛집과 같은 음식을 하는 집은 꼭 넣음</li></ul>
 <h2>걷는 시간</h2><ul class="plain"><li>직선거리에 30%를 더해 1분에 67m</li><li>강이나 큰길을 돌아가면 더 걸림</li></ul>
 <h2>AI 여럿이 추천한 집일수록 줄</h2><div class="fact">${fact}</div>`,

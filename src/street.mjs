@@ -3,7 +3,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 export const short = s => s.replace(/\s*\([^)]*\)/g, '').replace(/\s+\S*(?:점|본관|별관)$/, '').trim() || s;
 
 // 간판 색은 음식으로 정한다
-const SIGN = [
+export const SIGN = [
   [/국수|냉면|밀면|막국수|칼국수|수제비|짜장|자장|짬뽕|우동|라멘|라면|소바|모밀|파스타/, '#ffd400', '#111'],
   [/국밥|찌개|탕|해장국|순대국|순두부|청국장|국$|전골/, '#d8231a', '#fff'],
   [/돈까스|돈가스|덮밥|초밥|규동|카레|오므라이스|피자|스테이크|함박|텐동/, '#1550b5', '#fff'],
@@ -20,7 +20,7 @@ function random(text) {
 
 function sign(x, bottom, name, bg, fg) {        // 세로 간판
   const all = [...short(name).replace(/\s/g, '')].slice(0, 16), cols = all.length > 6 ? 2 : 1, rows = Math.ceil(all.length / cols);
-  const size = Math.min(18, 98 / rows), w = cols * (size + 3) + 7, h = rows * size + 9, top = bottom - h;
+  const size = Math.max(14, Math.min(18, 98 / rows)), w = cols * (size + 3) + 7, h = rows * size + 9, top = bottom - h;
   const text = all.map((c, i) => `<text x="${(x + 3.5 + (size + 3) * (Math.floor(i / rows) + .5)).toFixed(1)}" y="${(top + 4 + size * (i % rows + .86)).toFixed(1)}">${esc(c)}</text>`).join('');
   return [top, `<g class="sign"><rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${bg}"/><g font-size="${size.toFixed(1)}" fill="${fg}" text-anchor="middle">${text}</g></g>`];
 }
@@ -31,7 +31,7 @@ const people = id => `<defs>${[23, 26, 29].map((h, i) => `<path id="${id}${i}" d
 const one = (id, x, y, fill) => `<use href="#${id}" x="${x.toFixed(1)}" y="${y}" fill="${fill}"/>`;
 
 export function street({ house, next, wait, width = 390 }) {
-  const W = Math.round(width), door = 72, end = W - 16, r = random(house), scale = (end - door) / Math.max(wait, next.walk + 2), at = t => door + t * scale;
+  const W = Math.round(width), door = 72, end = W - 16, r = random(house), scale = (end - door) / Math.max(wait, next.walk * (end - door) / (end - door - 66)), at = t => door + t * scale;
   let back = '', line = '';
   for (let x = 78; x < W;) { const w = 22 + r() * 26, h = 34 + r() * 78; back += `<rect x="${x.toFixed(0)}" y="${(G - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`; x += w + 3; }
   const X = Math.min(Math.max(at(next.walk), door + 34), W - 34), tail = at(wait), [bg, fg] = tone(next.menu);
@@ -43,23 +43,29 @@ export function street({ house, next, wait, width = 390 }) {
       if (Math.abs(x - X) > 19) line += one('p' + Math.floor(r() * 3), x, G - row * 8, gray[row][Math.floor(r() * 3)]);
     }
   }
-  const [top, board] = sign(X - (short(next.name).replace(/\s/g, '').length > 6 ? 24 : 14), G - 62, next.name, bg, fg), y = Math.floor(Math.min(top, G - 118) - 6);
-  return `<svg viewBox="0 ${y} ${W} ${232 - y}" role="img" aria-label="${esc(`${short(house)} 줄 ${wait}분, ${short(next.name)}까지 걸어서 ${next.walk}분`)}">${people('p')}
+  const [mine, own] = sign(13, G - 8, house, '#6e6e6c', '#fff'), [top, board] = sign(X - (short(next.name).replace(/\s/g, '').length > 6 ? 24 : 14), G - 62, next.name, bg, fg), y = Math.floor(Math.min(top, mine, G - 118) - 6);
+  return `<svg viewBox="0 ${y} ${W} ${234 - y}" role="img" aria-label="${esc(`${short(house)} 줄 ${wait}분, ${short(next.name)}까지 걸어서 ${next.walk}분`)}">${people('p')}
 <g fill="#f1f1ef">${back}</g>
 <rect x="8" y="${G - 116}" width="60" height="116" fill="#d6d6d4"/><g fill="#ebebe9"><rect x="46" y="${G - 106}" width="14" height="18"/><rect x="46" y="${G - 78}" width="14" height="18"/><rect x="42" y="${G - 40}" width="20" height="40" fill="#bdbdbb"/></g>
-${sign(13, G - 8, house, '#6e6e6c', '#fff')[1]}
+${own}
 <rect x="${(X - 27).toFixed(1)}" y="${G - 74}" width="54" height="74" fill="#fff" stroke="#111" stroke-width="2"/><g fill="#fff" stroke="#111" stroke-width="2"><path d="M${(X - 31).toFixed(1)} ${G - 46}h62l-4-12h-54z" fill="${bg}" stroke-linejoin="round"/><path d="M${(X - 9).toFixed(1)} ${G}v-34h18v34M${(X - 22).toFixed(1)} ${G - 34}h9v15h-9zM${(X + 13).toFixed(1)} ${G - 34}h9v15h-9z"/></g>
 ${board}
 ${line}
-${one('p2', tail - 4, G, '#2b2b2b')}${one('p2', X, G, '#e4002b')}
+${one('p2', tail - 4, G, '#2b2b2b')}${one('p2', X, G, '#d0021b')}
 <path d="M0 ${G}H${W}" stroke="#111" stroke-width="2"/>
-<g stroke-width="5"><path d="M${door} 192H${at(next.walk).toFixed(1)}" stroke="#e4002b"/><path d="M${door} 212H${tail.toFixed(1)}" stroke="#8f8f8d"/></g>
-<g class="len"><text x="8" y="196.5" fill="#d0021b">옆집</text><text x="${(at(next.walk) + 7).toFixed(1)}" y="196.5" fill="#d0021b">걸어서 ${next.walk}분</text><text x="8" y="216.5" fill="#5c5c5a">맛집</text><text x="${tail.toFixed(1)}" y="230" text-anchor="end" fill="#5c5c5a">기다려서 ${wait}분</text></g>
+<g stroke-width="5"><path d="M${door} 192H${at(next.walk).toFixed(1)}" stroke="#d0021b"/><path d="M${door} 212H${tail.toFixed(1)}" stroke="#8f8f8d"/></g>
+<g class="len"><text x="8" y="197" fill="#d0021b">옆집</text><text x="${(at(next.walk) + 7).toFixed(1)}" y="197" fill="#d0021b">걸어서 ${next.walk}분</text><text x="8" y="217" fill="#5c5c5a">맛집</text><text x="${tail.toFixed(1)}" y="230" text-anchor="end" fill="#5c5c5a">기다려서 ${wait}분</text></g>
 </svg>`;
+}
+
+// 답 하나를 사람 하나로 세운다. 열두 사람 무늬를 칸에 맞춰 되풀이하고, 마지막 줄은 남은 수만큼만 채운다
+export function mass(n, width) {
+  const w = 4, h = 9, cols = Math.floor(width / w), full = Math.floor(n / cols), rest = n % cols, r = random('답'), gray = ['#a3a3a1', '#b4b4b2', '#8f8f8d'], tile = Array.from({ length: 12 }, (_, i) => `<path transform="translate(${i % 6 * w + 2} ${Math.floor(i / 6) * h + 8.7}) scale(${(.28 + r() * .04).toFixed(3)})" d="${body(26)}" fill="${gray[Math.floor(r() * 3)]}"/>`).join('');
+  return `<svg viewBox="0 0 ${cols * w} ${Math.ceil(n / cols) * h}" role="img" aria-label="사람 ${n.toLocaleString('ko-KR')}명으로 그린 답의 수"><defs><pattern id="answers" width="${w * 6}" height="${h * 2}" patternUnits="userSpaceOnUse">${tile}</pattern></defs><path d="M0 0H${cols * w}V${full * h}H${rest * w}V${(full + 1) * h}H0z" fill="url(#answers)"/></svg>`;
 }
 
 // 사람 수로 그린 막대. rows: [이름, 100곳 중 몇 곳]
 export function crowd(rows) {
-  const r = random('줄'), top = i => 32 + i * 40, step = Math.min(8.6, 296 / Math.max(...rows.map(x => x[1])));
-  return `<svg viewBox="0 0 390 ${top(rows.length - 1) + 6}" role="img" aria-label="${esc(rows.map(([a, n]) => `${a} 100곳 중 ${n}곳`).join(', '))}">${people('c')}${rows.map(([name, n], i) => `<text x="0" y="${top(i) - 6}">${esc(name)}</text>${Array.from({ length: n }, (_, k) => one('c' + Math.floor(r() * 3), 62 + k * step, top(i), i === rows.length - 1 ? '#2b2b2b' : '#a3a3a1')).join('')}<text x="${(62 + n * step + 2).toFixed(0)}" y="${top(i) - 6}">${n}곳</text>`).join('')}</svg>`;
+  const r = random('줄'), top = i => 32 + i * 40, step = Math.min(8, 192 / Math.max(...rows.map(x => x[1])));
+  return `<svg viewBox="0 0 288 ${top(rows.length - 1) + 6}" role="img" aria-label="${esc(rows.map(([a, n]) => `${a} 100곳 중 ${n}곳`).join(', '))}">${people('c')}${rows.map(([name, n], i) => `<text x="0" y="${top(i) - 6}">${esc(name)}</text>${Array.from({ length: n }, (_, k) => one('c' + Math.floor(r() * 3), 62 + k * step, top(i), i === rows.length - 1 ? '#2b2b2b' : '#a3a3a1')).join('')}<text x="${(62 + n * step + 2).toFixed(0)}" y="${top(i) - 6}">${n}곳</text>`).join('')}</svg>`;
 }

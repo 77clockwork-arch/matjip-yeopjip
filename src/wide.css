@@ -1,0 +1,9 @@
+/* 컴퓨터(폭 900부터)에서 바뀌는 것만. 나머지는 모두 phone.css */
+@media (min-width: 900px) {
+  :root { --title: 54px; }
+  .two, .lists, .count { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  .scan { display: flex; align-items: center; gap: 20px; margin-top: 32px; font: 400 var(--menu) var(--board); }      /* 들고 도는 것은 휴대폰에서 */
+  .scan svg { width: 116px; height: 116px; }
+  .two > section { margin-top: 24px; }
+  #street { margin-inline: 0; }
+}

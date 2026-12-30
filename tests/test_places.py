@@ -4,6 +4,7 @@ from collections import defaultdict
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent/'src'))
 from pair import ROOT, find, inside, merge, meters, unite, walk
 from shops import norm, road
+from walks import FILE, lined, walks
 from week import blocks, dishes, minutes, queue, won
 
 assert road('서울특별시 용산구 백범로 90길 46 1층') == '백범로90길 46' and road('마포구 숭문길 22-3 (염리동)') == '숭문길 22-3'
@@ -21,6 +22,12 @@ m = merge([{'week': '2', 'places': [{**one, 'by': ['x'], 'queue': None}]}, {'wee
 assert m['by'] == ['x'] and m['seen'] == '2' and m['queue'] == ['줄', 'x', '1'] and m['lines'] == ['1']
 shop = {**m, 'area': 'x', 'road': '군자로 14', 'found': '이름'}
 assert len(unite([{**shop, 'name': '오사이초밥 건대본점', 'shop': '오사이초밥 '}, {**shop, 'name': '오사이초밥', 'shop': '오사이 '}, {**shop, 'name': '다른집', 'shop': '다른집 '}])) == 2
+
+# 줄을 말한 답과 거기 적힌 거리. 식당 이름의 '줄'은 세지 않고, 문장마다 어디서 잰 것인지가 적혀 있다
+said = lambda text, *names: lined({'response_text': text, 'entities': [{'name': n} for n in names]})
+assert said('몽탄은 웨이팅이 길어요.', '몽탄') and not said('줄서는반점은 짬뽕이 좋아요.', '줄서는반점') and said('줄서는반점은 늘 줄을 서요.', '줄서는반점') and not said('한 줄 설명: 대기실 있음')
+assert walks('가집: 서면역 1번 출구에서 도보 2~3분 거리이고, 줄이 길어요.\n나집: 0.4km 거리. 30분 대기') and len(walks('역에서 약 258m 거리.\n삼각지역에서 도보 2 \\~ 3분 거리')) == 2 and not walks('30분 대기, M9타워 111호, 200m²')
+W = json.loads(FILE.read_text(encoding='utf-8')); assert all(w['from'] and w['week'] in W['weeks'] for w in W['walks']) and all(0 < v['lined'] < v['answers'] for v in W['weeks'].values()), 'data/walks.json에 읽지 않은 문장이 있음'
 
 week = json.loads(max((ROOT/'data/weeks').glob('*.json')).read_text(encoding='utf-8')); bygu = defaultdict(list)
 for r in csv.reader(gzip.open(ROOT/'data/shops.csv.gz', 'rt', encoding='utf-8', newline='')):

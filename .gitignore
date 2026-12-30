@@ -1,4 +1,4 @@
-# GenRank.com의 답에서 뽑은 자료는 저장소에 두지 않는다. 매주 새로 받는다
+# GenRank.com의 답에서 뽑은 자료는 저장소에 두지 않는다. 매주 새로 받는다. 걷는 시간이 적힌 문장만 읽은 판정과 함께 data/walks.json에 둔다
 data/weeks/
 data/pairs.json
 data/og.json

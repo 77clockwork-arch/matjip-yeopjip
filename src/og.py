@@ -52,7 +52,7 @@ def draw(job):
     sign(d, 30 if len(c['house'].replace(' ', '')) <= 6 else 8, GROUND-20, c['house'], '#6e6e6c', '#fff', 320, 60)
     d.rectangle((232, GROUND-150, 372, GROUND), fill='#fff', outline='#111', width=5)
     d.polygon([(220, GROUND-92), (232, GROUND-128), (372, GROUND-128), (384, GROUND-92)], fill=bg, outline='#111', width=5)
-    d.rectangle((280, GROUND-72, 324, GROUND), fill='#fff', outline='#111', width=5); person(d, 302, 84, '#e4002b')
+    d.rectangle((280, GROUND-72, 324, GROUND), fill='#fff', outline='#111', width=5); person(d, 302, 84, '#d0021b')
     w = 2 if len(c['next'].replace(' ', '')) > 6 else 1
     sign(d, 302 - (w*68+18)//2, GROUND-120, c['next'], bg, fg, 330, 60)
     d.text((440, 92), f"{c['house']} 줄 대신", font=fit(f"{c['house']} 줄 대신", 54, 720), fill='#6e6e6c', anchor='lm')
