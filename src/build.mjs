@@ -2,12 +2,12 @@
 //   node src/build.mjs              깃허브 페이지용
 //   BASE=/ node src/build.mjs       이 컴퓨터에서 볼 때
 import fs from 'node:fs'; import path from 'node:path';
-import { street, crowd, mass, arrow, esc, short, tone } from './street.mjs';
+import { street, crowd, mass, arrow, esc, short, tone, MOST } from './street.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..'), OUT = path.join(ROOT, 'site');
 const BASE = process.env.BASE ?? '/matjip-yeopjip/', SITE = process.env.SITE ?? 'https://77clockwork-arch.github.io/matjip-yeopjip/';
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pairs.json'), 'utf8'));
-const cheap = new Map(D.cheap.map(c => [c.id, c])), areas = new Map(D.areas.map(a => [a.slug, a]));
+const cheap = new Map(D.cheap.map(c => [c.id, c])), areas = new Map(D.areas.map(a => [a.slug, a])), known = new Map(D.houses.filter(h => h.self).map(h => [h.self, h]));      // 옆집 가운데 AI도 추천한 집의 GenRank 자료
 const num = n => n.toLocaleString('ko-KR'), won = n => num(n) + '원', LIST = '2026년 9월 30일';
 const day = w => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`, week = w => `${day(w)} 주`, WEEK = `${week(D.since)}부터 ${week(D.week)}까지`, GEN = 'https://www.genrank.com/ko-kr/';
 const gen = { brand: h => `${GEN}e/${encodeURIComponent(h.slug)}`, area: a => `${GEN}c/places-dining/r/${a}`, ask: (leaf, a) => `${GEN}q/${leaf}--${a}`, all: `${GEN}c/places-dining` };
@@ -51,15 +51,17 @@ const spot = x => `${encodeURIComponent(x.name.replace(/[,/]/g, ' '))},${x.at}`,
 const maps = (h, c) => `<a href="${route(h, c)}" target="_blank" rel="noopener">길찾기</a><a href="https://map.naver.com/p/search/${encodeURIComponent(`${c.dong} ${short(c.name)}`)}" target="_blank" rel="noopener">네이버 지도</a>`;
 const tie = s => s.replaceAll(' ', '\u00a0');      // 줄이 꺾여도 이 말은 한 줄에 남는다
 const from = w => tie(`${week(w)}, GenRank.com`), cite = (h, w, text = '') => `<small><a href="${gen.brand(h)}">${text}${from(w)}</a></small>`;
-const source = (h, brief) => `<a class="src" href="${gen.brand(h)}">AI ${h.by.length}곳 추천${h.lines.length && !brief ? `, 줄 이야기 ${tie(`${D.weeks}주 중 ${h.lines.length}주`)}` : ''}. ${from(h.seen)}</a>`;
-const row = (h, where) => { const n = h.next[0], c = cheap.get(n.id); return `<li><a href="${BASE}m/${h.id}/"><b>${esc(short(h.name))}${where === true ? ` <small>${esc(areas.get(h.areas[0]).name)}</small>` : ''}</b><span>${n.walk}분</span><em><i ${paint(c)}>${esc(short(c.name))}</i> ${esc(lead(c)[0])} ${won(lead(c)[1])}</em></a>${source(h, where === true)}</li>`; };
+const source = h => `<a class="src" href="${gen.brand(h)}">AI ${h.by.length}곳 추천. ${from(h.seen)}</a>`;
+const weeks = h => h.lines.length ? `<span class="weeks" role="img" aria-label="줄 이야기 ${D.weeks}주 중 ${h.lines.length}주" style="--n:${h.lines.length}"></span>` : '';      // 사람 하나가 한 주. 진한 사람이 줄 이야기가 나온 주
+const key4 = `<p class="note key"><span class="weeks" style="--n:2"></span>최근 ${D.weeks}주 중 AI가 줄을 말한 주</p>`;
+const row = (h, where) => { const n = h.next[0], c = cheap.get(n.id); return `<li><a class="pair" href="${BASE}m/${h.id}/"><b>${esc(short(h.name))}${where === true ? ` <small>${esc(areas.get(h.areas[0]).name)}</small>` : ''}</b><em><i ${paint(c)}>${esc(short(c.name))}</i> ${esc(lead(c)[0])} ${won(lead(c)[1])}</em><span>걸어서 ${n.walk}분</span></a><p class="from">${where === true ? '' : weeks(h)}${source(h)}</p></li>`; };      // 첫 화면의 두 목록은 제목이 몇 주인지 말하고 있다
 const data = h => ({ house: h.name, at: h.at, price: h.price?.[0] ?? 0, next: h.next.map(n => { const c = cheap.get(n.id); return { id: c.id, name: c.name, at: c.at, walk: n.walk, menu: lead(c)[0], price: lead(c)[1] }; }) });
 const card = (h, wait) => { const c = cheap.get(h.next[0].id); return { house: short(h.name), next: short(c.name), walk: h.next[0].walk, wait, menu: lead(c)[0], price: lead(c)[1], sign: tone(lead(c)[0]) }; };
 const widget = (h, wait) => {
   const n = h.next[0], c = cheap.get(n.id);
-  return `<figure id="street">${street({ house: h.name, wait, next: { name: c.name, walk: n.walk, menu: lead(c)[0] } })}</figure>
-<label class="wait" for="wait"><span>예상 대기</span><output id="wait-out" for="wait">${wait}분</output></label><input id="wait" type="range" min="10" max="120" step="5" value="${wait}">
-<p id="gain">${wait - n.walk}분 빠름</p><p id="clock"><b>${esc(short(c.name))} 걸어서 ${n.walk}분</b><span>${esc(short(h.name))} 줄 ${wait}분</span></p>`;
+  return `<div class="scene" style="--v:${Math.min(wait, MOST)}"><figure id="street">${street({ house: h.name, wait, next: { name: c.name, walk: n.walk, menu: lead(c)[0] } })}</figure><p id="gain">${wait - n.walk}분 빠름</p>
+<label class="wait" for="wait">예상 대기 <output id="wait-out" for="wait">${wait}분</output></label><input id="wait" type="range" min="10" max="${MOST}" step="5" value="${wait}"></div>
+<p id="clock"><b>${esc(short(c.name))} 걸어서 ${n.walk}분</b><span>${esc(short(h.name))} 줄 ${wait}분</span></p>`;
 };
 
 function matjip(h) {
@@ -69,13 +71,13 @@ function matjip(h) {
     text: `${a.name} ${name} 줄 대신 ${next.map(({ c, walk }) => `걸어서 ${walk}분 ${short(c.name)} ${lead(c)[0]} ${won(lead(c)[1])}`).join(', ')}`,
     data: data(h), card: card(h, start(h)),
     body: `<div class="two"><section>
-<h1>${esc(name)}<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub"><a href="${BASE}a/${a.slug}/">${esc(a.name)}</a> ${kinds.map(k => `<a href="${BASE}a/${a.slug}/${LEAF[k][0]}/">${k}</a>`).join(' ')} ${source(h)}</p>
+<h1>${esc(name)}<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub"><a href="${BASE}a/${a.slug}/">${esc(a.name)}</a> ${kinds.map(k => `<a href="${BASE}a/${a.slug}/${LEAF[k][0]}/">${k}</a>`).join(' ')}</p><p class="from">${source(h)}</p>${h.lines.length ? `<p class="note key">${weeks(h)}<span aria-hidden="true">줄 이야기 ${D.weeks}주 중 ${h.lines.length}주</span></p>` : ''}
 ${widget(h, start(h))}</section>
-<section><h2>걸어서 갈 옆집</h2><ol class="board">${next.map(({ c, walk, same }, i) => `<li ${paint(c)}${i ? '' : ' class="on"'}><h3><button type="button">${esc(c.name)}</button><span>${walk}분</span></h3>${menu(c)}<p class="tag">${[same ? `${name}처럼 ${same}` : '', c.old ? '백년가게' : '', c.ai ? `AI ${c.ai}곳 추천` : 'AI 추천 없음', `${c.dong} ${c.road}`].filter(Boolean).map(esc).join(', ')}</p><p class="act"><button type="button" class="point">${arrow}이 집 쪽 가리키기</button>${maps(h, c)}<button type="button" class="went">여기로 감</button></p></li>`).join('')}</ol>
+<section><h2>걸어서 갈 옆집</h2><ol class="board">${next.map(({ c, walk, same }, i) => `<li ${paint(c)}${i ? '' : ' class="on"'}><h3><button type="button">${esc(c.name)}</button><span>${walk}분</span></h3>${menu(c)}<p class="tag">${[same ? `${name}처럼 ${same}` : '', c.old ? '백년가게' : '', `${c.dong} ${c.road}`].filter(Boolean).map(esc).join(', ')}<br>${c.ai ? source(known.get(c.id)) : `<a class="src" href="${gen.area(a.slug)}">AI 추천 없음. ${tie(`최근 ${D.weeks}주, GenRank.com`)}</a>`}</p><p class="act four"><button type="button" class="point">${arrow}방향 보기</button>${maps(h, c)}<button type="button" class="went">여기로 감</button></p></li>`).join('')}</ol>
 <p class="note">값은 ${LIST} 명단 기준. 오늘 영업은 지도에서 확인.</p><p class="act"><button type="button" id="share" class="go">일행에게 보내기</button></p></section></div>
 <section class="said"><h2>AI 답에 나온 ${esc(name)}</h2><dl>
 <div><dt>추천한 AI</dt><dd>6곳 중 ${h.by.length}곳. ${h.by.join(', ')}${cite(h, h.seen)}</dd></div>${h.queue ? `<div><dt>줄 이야기</dt><dd>“${esc(h.queue[0])}” ${h.queue[1]}${cite(h, h.queue[2], `${D.weeks}주 중 ${h.lines.length}주에 줄 이야기. `)}</dd></div>` : ''}${h.price ? `<div><dt>답에 적힌 값</dt><dd>${won(h.price[0])}. ${h.price[1]}${cite(h, h.price[2])}</dd></div>` : ''}
-<div><dt>${esc(short(first.name))}</dt><dd>추천한 AI ${first.ai ? `${first.ai}곳` : '없음'}<small><a href="${gen.area(a.slug)}">GenRank.com ${esc(a.name)} 식당</a></small></dd></div></dl>
+<div><dt>${esc(short(first.name))}</dt><dd>추천한 AI ${first.ai ? `${first.ai}곳` : '없음'}<small>${first.ai ? `<a href="${gen.brand(known.get(first.id))}">${from(known.get(first.id).seen)}</a>` : `<a href="${gen.area(a.slug)}">GenRank.com ${esc(a.name)} 식당</a>`}</small></dd></div></dl>
 <p class="note">출처: <a href="${gen.brand(h)}">GenRank.com ${esc(name)}</a>, ${h.asks.map(q => { const [leaf, slug] = q.split('--'), kind = Object.keys(LEAF).find(k => LEAF[k][1] === leaf); return `<a href="${gen.ask(leaf, slug)}">질문 ‘${esc(areas.get(slug).name)}${kind ? ' ' + kind : ''} 맛집 추천해 줘’</a>`; }).join(', ')}</p></section>`,
   });
 }
@@ -92,7 +94,7 @@ function area(a, all, kind) {
     card: card(best, WAIT),
     body: `<h1>${esc(what)}<small>웨이팅 길 때 갈 옆집</small></h1><p class="sub">AI가 추천하고 위치를 찾은 식당 ${n}곳 중 ${ok}곳은 걸어서 10분 안에 옆집 있음</p>
 <p class="kinds"><a href="${BASE}a/${a.slug}/"${kind ? '' : ' aria-current="page"'}>전체</a>${Object.keys(LEAF).filter(k => all.some(h => h.next.length && leaves(h, a.slug).includes(k))).map(k => `<a href="${BASE}a/${a.slug}/${LEAF[k][0]}/"${k === kind ? ' aria-current="page"' : ''}>${k}</a>`).join('')}</p>
-<ul class="rows">${H.map(h => row(h)).join('')}</ul><p class="note">${WEEK} 측정. 출처: ${kind ? `<a href="${gen.ask(leaf, a.slug)}">GenRank.com 질문 ‘${esc(what)} 맛집 추천해 줘’</a>` : `<a href="${gen.area(a.slug)}">GenRank.com ${esc(a.name)} 식당</a>`}</p>`,
+${key4}<ul class="rows">${H.map(h => row(h)).join('')}</ul><p class="note">${WEEK} 측정. 출처: ${kind ? `<a href="${gen.ask(leaf, a.slug)}">GenRank.com 질문 ‘${esc(what)} 맛집 추천해 줘’</a>` : `<a href="${gen.area(a.slug)}">GenRank.com ${esc(a.name)} 식당</a>`}</p>`,
   });
 }
 
@@ -102,10 +104,10 @@ function yeopjip(c, near) {
     title: `${cheapTitle(c)} ${lead(c)[0]} ${won(lead(c)[1])} | 맛집옆집`,
     text: `${c.gu} ${c.dong} 착한가격업소 ${c.name}. ${c.menu.map(([n, p]) => `${n} ${won(p)}`).join(', ')}. ${near.slice(0, 3).map(([h, w]) => `${short(h.name)}에서 걸어서 ${w}분`).join(', ')}`,
     card: { ...card(h, WAIT), next: short(c.name), walk: near[0][1], menu: lead(c)[0], price: lead(c)[1], sign: tone(lead(c)[0]) },
-    body: `<h1>${esc(c.name)}<small>${esc(short(h.name))}에서 걸어서 ${near[0][1]}분</small></h1><p class="sub">${esc(`${c.gu} ${c.dong} ${c.road}`)}${c.old ? ', 백년가게' : ''}</p>
-<ol class="board"><li ${paint(c)} class="on">${menu(c)}<p class="act">${maps(h, c)}</p></li></ol><p class="note">값은 ${LIST} 명단 기준. 오늘 영업은 지도에서 확인.</p>
-<h2>이 집을 옆에 둔 맛집</h2><ul class="rows">${near.map(([h, w]) => `<li><a href="${BASE}m/${h.id}/"><b>${esc(short(h.name))}</b><span>${w}분</span><em>${esc(areas.get(h.areas[0]).name)}</em></a>${source(h)}</li>`).join('')}</ul>
-<p class="note">${c.ai ? `${esc(short(c.name))}을 추천한 AI ${c.ai}곳.` : `${esc(short(c.name))}을 추천한 AI 없음.`} ${WEEK} 측정. 출처: <a href="${gen.area(h.areas[0])}">GenRank.com ${esc(areas.get(h.areas[0]).name)} 식당</a></p>`,
+    body: `<h1 class="hang" ${paint(c)}>${esc(c.name)}<small>${esc(short(h.name))}에서 걸어서 ${near[0][1]}분</small></h1>
+<div class="board one">${menu(c)}<p class="tag">${esc(`${c.gu} ${c.dong} ${c.road}`)}${c.old ? ', 백년가게' : ''}</p><p class="act four">${maps(h, c)}</p></div><p class="note">값은 ${LIST} 명단 기준. 오늘 영업은 지도에서 확인.</p>
+<h2>이 집을 옆에 둔 맛집</h2>${near.some(([h]) => h.lines.length) ? key4 : ''}<ul class="rows">${near.map(([h, w]) => `<li><a href="${BASE}m/${h.id}/"><b>${esc(short(h.name))}</b><span>걸어서 ${w}분</span><em>${esc(areas.get(h.areas[0]).name)}</em></a><p class="from">${weeks(h)}${source(h)}</p></li>`).join('')}</ul>
+<p class="note">${c.ai ? `${esc(short(c.name))}을 추천한 AI ${c.ai}곳.` : `${esc(short(c.name))}을 추천한 AI 없음.`} ${WEEK} 측정. 출처: <a href="${c.ai ? gen.brand(known.get(c.id)) : gen.area(h.areas[0])}">GenRank.com ${esc(c.ai ? short(c.name) : areas.get(h.areas[0]).name + ' 식당')}</a></p>`,
   });
 }
 
@@ -140,10 +142,10 @@ page('', {
   data: data(hero), card: card(hero, 60),
   body: `<div class="two"><section><h1>줄 서기 싫은 날,<br>걸어서 갈 옆집</h1><p class="sub">휴대폰을 들고 돌면 그쪽 싼 밥집 간판이 켜짐</p>
 <p class="act"><button type="button" class="point big" ${paint(cheap.get(hero.next[0].id))}>${arrow}<span>돌려 보기</span></button></p>
-<form id="find" class="act" role="search"><button type="button" id="here">지금 여기서 옆집 찾기</button><input id="q" type="search" placeholder="줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul><p class="scan">${fs.readFileSync(path.join(ROOT, 'src', 'qr.svg'), 'utf8').trim()}휴대폰으로 열기</p></section>
-<section><div class="at"><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/">${esc(short(hero.name))}</a> 줄 끝에서</h2><a class="src" href="${gen.brand(hero)}">${from(hero.seen)}</a></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
+<form id="find" class="act" role="search"><button type="button" id="here">내 주변</button><input id="q" type="search" placeholder="줄 선 집 이름" autocomplete="off" spellcheck="false" aria-label="지금 줄 선 집 이름" enterkeyhint="search"></form><ul class="rows" id="hits" aria-live="polite" hidden></ul><p class="scan">${fs.readFileSync(path.join(ROOT, 'src', 'qr.svg'), 'utf8').trim()}휴대폰으로 열기</p></section>
+<section><div class="at"><h2 class="small">${esc(ha)} <a href="${BASE}m/${hero.id}/#w=60">${esc(short(hero.name))}</a> 줄 끝에서</h2><a class="src" href="${gen.brand(hero)}">${from(hero.seen)}</a></div>${widget(hero, 60)}<p class="act"><a href="${BASE}m/${hero.id}/#w=60">${esc(short(hero.name))} 옆집 ${hero.next.length}곳 보기</a></p></section></div>
 <section class="count"><div><h2>AI 답 <b>${num(sum('lined'))}개</b>가 줄을 말함</h2>${mass(sum('lined'), 360)}</div><div><h2>그 줄에서 걸어서 몇 분이면 다른 집이 있는지 말한 답은 <b>${num(away)}개</b></h2><p class="note">답에 적힌 가는 시간과 거리는 ${told.length}번. ${only}. 식당 답 ${num(sum('answers'))}개를 셈. ${spoke} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></div></section>
-<div class="lists"><section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 이름 ${num(D.now)}개 중 ${num(D.now - D.keep)}개는 지난주에 없던 이름. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
+<div class="lists"><section><h2>이번 주 새로 줄 이야기가 나온 집</h2><ul class="rows">${fresh.map(h => row(h, true)).join('')}</ul><p class="note">${week(D.week)} 측정. ${D.keep ? `이번 주 맛집 ${num(D.now)}곳 중 ${num(D.now - D.keep)}곳은 지난주에 없던 집. ` : ''}출처: <a href="${gen.all}">GenRank.com 식당</a></p></section>
 <section><h2>주마다 줄 이야기가 나오는 집</h2><ul class="rows">${always.map(h => row(h, true)).join('')}</ul><p class="note">${WEEK} 측정. 출처: <a href="${gen.all}">GenRank.com 식당</a></p></section></div>
 <section><h2>지금까지 안 선 줄</h2><p id="mine"><b>0분</b> 옆집에서 ‘여기로 감’을 누르면 쌓임</p><p class="act"><button type="button" id="keep" hidden>홈 화면에 추가</button></p></section>
 <section>${times}</section>

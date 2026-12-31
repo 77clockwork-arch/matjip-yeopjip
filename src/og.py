@@ -23,13 +23,13 @@ def person(d, x, h, fill, y=GROUND):
 def ground():
     """모든 그림에 똑같이 들어가는 거리와 줄"""
     im = Image.new('RGB', (1200, 630), '#fff'); d = ImageDraw.Draw(im); r = random.Random(3)
-    x = 190
+    x = 0
     while x < 1200:
         w, h = r.randint(70, 150), r.randint(90, 190); d.rectangle((x, GROUND-h, x+w, GROUND), fill='#f3f3f1'); x += w + 8
-    d.rectangle((0, GROUND-370, 170, GROUND), fill='#d6d6d4')
+    d.rectangle((210, GROUND-370, 380, GROUND), fill='#d6d6d4')
     for row in (1, 0):
-        for i in range(34):
-            person(d, 200 + i*30 + r.randint(-3, 3) + row*14, r.randint(76, 92), ['#a3a3a1', '#b4b4b2', '#949492'][r.randrange(3)] if not row else '#c9c9c7', GROUND - row*22)
+        for i in range(26):
+            person(d, 412 + i*30 + r.randint(-3, 3) + row*14, r.randint(76, 92), ['#a3a3a1', '#b4b4b2', '#949492'][r.randrange(3)] if not row else '#c9c9c7', GROUND - row*22)
     d.rectangle((0, GROUND, 1200, GROUND+5), fill='#111')
     return im
 
@@ -49,12 +49,12 @@ def fit(text, size, width):
 def draw(job):
     path, c = job
     im = ground().copy(); d = ImageDraw.Draw(im); bg, fg = c['sign']
-    sign(d, 30 if len(c['house'].replace(' ', '')) <= 6 else 8, GROUND-20, c['house'], '#6e6e6c', '#fff', 320, 60)
-    d.rectangle((232, GROUND-150, 372, GROUND), fill='#fff', outline='#111', width=5)
-    d.polygon([(220, GROUND-92), (232, GROUND-128), (372, GROUND-128), (384, GROUND-92)], fill=bg, outline='#111', width=5)
-    d.rectangle((280, GROUND-72, 324, GROUND), fill='#fff', outline='#111', width=5); person(d, 302, 84, '#d0021b')
+    sign(d, 240 if len(c['house'].replace(' ', '')) <= 6 else 218, GROUND-20, c['house'], '#6e6e6c', '#fff', 320, 60)
+    d.rectangle((32, GROUND-150, 172, GROUND), fill='#fff', outline='#111', width=5)
+    d.polygon([(20, GROUND-92), (32, GROUND-128), (172, GROUND-128), (184, GROUND-92)], fill=bg, outline='#111', width=5)
+    d.rectangle((80, GROUND-72, 124, GROUND), fill='#fff', outline='#111', width=5); person(d, 102, 84, '#d0021b')
     w = 2 if len(c['next'].replace(' ', '')) > 6 else 1
-    sign(d, 302 - (w*68+18)//2, GROUND-120, c['next'], bg, fg, 330, 60)
+    sign(d, 102 - (w*68+18)//2, GROUND-120, c['next'], bg, fg, 330, 60)
     d.text((440, 92), f"{c['house']} 줄 대신", font=fit(f"{c['house']} 줄 대신", 54, 720), fill='#6e6e6c', anchor='lm')
     d.text((440, 190), f"걸어서 {c['walk']}분", font=font(124), fill='#d0021b', anchor='lm')
     d.text((440, 300), c['next'], font=fit(c['next'], 76, 720), fill='#111', anchor='lm')

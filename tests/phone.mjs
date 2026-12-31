@@ -4,7 +4,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { SIGN } from '../src/street.mjs';
 const ROOT = path.join(import.meta.dirname, '..'), docs = process.argv[2] === 'docs', sleep = ms => new Promise(r => setTimeout(r, ms));
 const BASE = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8').match(/class="logo" href="([^"]+)"/)[1], first = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/search.json'), 'utf8')).find(r => r[1] === '우진해장국' && r[0])?.[0] ?? fs.readdirSync(path.join(ROOT, 'site/m'))[0];
-const RULE = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'src/phone.css'), 'utf8').matchAll(/--(\w+): (#\w+|\d+px);/g)].map(m => [m[1], m[2]]));
+const RULE = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'src/phone.css'), 'utf8').match(/:root \{[^}]+\}/)[0].matchAll(/--(\w+): (#\w+|\d+px);/g)].map(m => [m[1], m[2]]));
 const SIZES = Object.keys(RULE).filter(k => RULE[k].endsWith('px')), COLORS = [...Object.values(RULE).filter(v => v[0] === '#'), '#fff', ...SIGN.flatMap(s => s.slice(1))];
 
 // 만든 폴더를 그대로 내준다
@@ -37,9 +37,9 @@ async function tab(width, height, scale = 1) {
 }
 
 // 옆집 n쪽을 보게 한다. n이 없으면 세 집에서 가장 먼 쪽
-const face = n => {
+const face = (n, off = 0) => {
   const { at: a, next } = JSON.parse(document.querySelector('#data').textContent), to = next.map(({ at: b }) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360);
-  const far = [...Array(360).keys()].map(d => [Math.min(...to.map(t => Math.abs((d - t + 540) % 360 - 180))), d]).sort((x, y) => y[0] - x[0])[0][1], head = n == null ? far : to[n];
+  const far = [...Array(360).keys()].map(d => [Math.min(...to.map(t => Math.abs((d - t + 540) % 360 - 180))), d]).sort((x, y) => y[0] - x[0])[0][1], head = n == null ? far : to[n] + off;
   for (let i = 0; i < 40; i++) dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: ((-9 - head) % 360 + 360) % 360, beta: 0, gamma: 0, absolute: true }));
 };
 
@@ -67,23 +67,25 @@ const measure = (SIZES, COLORS, W, H) => {
   // 넘침: 옆으로 밀리는 화면, 글이 삐져나온 단추, 화면 가득 볼 때 잘린 것
   const over = document.documentElement.scrollWidth - W; if (over > 0) bad.push(`옆으로 ${over}px 넘침`);
   for (const e of press) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth) bad.push(`글이 넘친 단추 ${name(e)}`);
-  if (root !== document.body) for (const e of word) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.top < 0 || r.right > W + .5 || r.bottom > H + .5) bad.push(`화면 밖으로 잘림 ${name(e)}`); }
-  const small = pick(word, e => Math.round(size(e) * 10) / 10, 1), low = pick(press, high, 1), link = pick(source, high, 1), faint = pick(word, contrast, 1), edge = Math.min(...word.filter(e => !e.ownerSVGElement).map(e => e.getBoundingClientRect().left));
+  if (root !== document.body) for (const e of word) if (!e.closest('.city')) {      // 거리 그림은 한 바퀴라 화면 밖까지 이어진다
+      const r = e.getBoundingClientRect(); if (r.left < 0 || r.top < 0 || r.right > W + .5 || r.bottom > H + .5) bad.push(`화면 밖으로 잘림 ${name(e)}`); }
+  const small = pick(word, e => Math.round(size(e) * 10) / 10, 1), low = pick(press, high, 1), link = pick(source, high, 1), faint = pick(word, contrast, 1), edge = Math.min(...word.filter(e => !e.ownerSVGElement).map(e => e.getBoundingClientRect().left + parseFloat(css(e).paddingLeft)));
   if (small[0] < 14) bad.push(`작은 글자 ${small}`); if (low[0] !== null && low[0] < 44) bad.push(`낮은 단추 ${low}`); if (link[0] !== null && link[0] < 24) bad.push(`낮은 출처 링크 ${link}`); if (faint[0] < 4.5) bad.push(`흐린 글자 ${faint}`); if (gaps[0]?.[0] < 8) bad.push(`붙은 단추 ${gaps[0]}`); if (W < 900 && edge < 16) bad.push(`옆 여백 ${edge}px`);
   if (!document.fonts.check('30px "Do Hyeon"', '옆집')) bad.push('간판 글꼴을 못 받음');
   return { over: Math.max(over, 0), small: small[0], low: low[0], link: link[0], faint: faint[0], gap: gaps[0]?.[0] ?? null, edge, sizes, fonts, steps: [...steps], used: [...used], words: word.length, taps: press.length, bad: [...new Set(bad)] };
 };
 // 화면을 밀지 않고 보이는 것
 const above = (names, H) => names.filter(([, s]) => { const e = document.querySelector(s); return e && e.getBoundingClientRect().bottom <= H; }).map(x => x[0]).join(', ');
-const PAGES = [['첫 화면', '', [['제목', 'h1'], ['돌려 보기', '.big'], ['지금 여기서 옆집 찾기', '#here'], ['이름 찾기', '#q'], ['길 그림', '#street'], ['예상 대기', '#wait'], ['몇 분 빠름', '#gain']]], ['맛집', `m/${first}/`, [['제목', 'h1'], ['추천한 AI와 측정 주', '.sub .src'], ['길 그림', '#street'], ['예상 대기', '#wait'], ['몇 분 빠름', '#gain'], ['첫 간판', '.board h3']]], ['옆집', '', []], ['동네', 'a/seoul-seongdong/', [['제목', 'h1'], ['종류 고르기', '.kinds'], ['맛집 세 곳', '.rows li:nth-child(3)']]], ['종류', 'a/seoul-seongdong/japanese/', []], ['고르는 법', 'how/', []]];
+const PAGES = [['첫 화면', '', [['제목', 'h1'], ['돌려 보기', '.big'], ['내 주변', '#here'], ['이름 찾기', '#q'], ['길 그림', '#street'], ['예상 대기', '#wait'], ['몇 분 빠름', '#gain'], ['도착 시각', '#clock']]], ['맛집', `m/${first}/#w=60`, [['제목', 'h1'], ['추천한 AI와 측정 주', '.from .src'], ['길 그림', '#street'], ['예상 대기', '#wait'], ['몇 분 빠름', '#gain'], ['첫 간판', '.board h3']]], ['옆집', '', []], ['동네', 'a/seoul-seongdong/', [['제목', 'h1'], ['종류 고르기', '.kinds'], ['맛집 세 곳', '.rows li:nth-child(3)']]], ['종류', 'a/seoul-seongdong/japanese/', []], ['고르는 법', 'how/', []]];
 PAGES[2][1] = `y/${JSON.parse(fs.readFileSync(path.join(ROOT, `site/m/${first}/index.html`), 'utf8').match(/id="data">(.*?)<\/script>/)[1]).next[0].id}/`;
 const SCREENS = [[320, 568], [360, 640], [390, 690], [412, 780], [768, 1024], [1280, 800]], rows = [], see = [];
 
 try {
   await Promise.all(SCREENS.map(async ([w, h]) => {
     const t = await tab(w, h, w === 390 && docs ? 2 : 1), add = async name => rows.push({ name, w, ...await t.js(measure, SIZES, COLORS, w, h) });
-    for (const [name, url, names] of PAGES) { await t.go(BASE + url); await add(name); if (w === 390) { if (names.length) see.push([name, await t.js(above, names, h)]); if (docs && url === '') await t.shot('home.png'); if (docs && name === '맛집') await t.shot('house.png'); } }
+    for (const [name, url, names] of PAGES) { await t.go(BASE + url); await add(name); if (name === '첫 화면' && [360, 390, 412].includes(w) && !await t.js(above, [['도착 시각', '#clock']], h)) rows.at(-1).bad.push('도착 시각이 첫 화면 밖으로 밀림'); if (w === 390) { if (names.length) see.push([name, await t.js(above, names, h)]); if (docs && url === '') await t.shot('home.png'); if (docs && name === '맛집') await t.shot('house.png'); } }
     await t.go(BASE); const [x, y] = await t.tap('.big'); if (t.touch) await t.js(face, null); await sleep(300); await add('돌려 보기, 다른 쪽');
+    if (docs && w === 390) { await t.js(face, 0, -60); await sleep(300); await t.shot('street.png'); }      // 옆집을 등지고 선 때
     if (t.touch) await t.js(face, 0); else for (let i = 1; i < 60 && !await t.js(() => document.querySelector('.way').matches('.on')); i++) await t.mouse('mouseMoved', x + i * 10, y);
     await sleep(300); await add('돌려 보기, 옆집 쪽'); if (!await t.js(() => document.querySelector('.way').matches('.on'))) rows.at(-1).bad.push('옆집 쪽인데 안 켜짐'); if (docs && w === 390) await t.shot('lit.png');
     await t.close();
@@ -99,10 +101,10 @@ try {
     ...SCREENS.map(([w]) => { const L = rows.filter(r => r.w === w); return `| ${w}px | ${L.length} | ${Math.max(...L.map(r => r.over))}px | ${least(L, 'small')}px | ${least(L, 'low')}px | ${least(L, 'link')}px | ${least(L, 'gap')}px | ${one(least(L, 'faint'))}:1 |`; })].join('\n') + '\n';
   const rule = [
     '| 무엇 | 규칙 | 폭 390에서 잰 값 |', '|---|---|---|',
-    `| 색 | 흰색, 검정 ${RULE.ink}, 회색 ${RULE.gray}, 가는 줄 ${RULE.line}, 빨강 ${RULE.red}. 나머지는 옆집 간판에만: ${SIGN.map(s => s[1]).join(' ')} | 쓰인 색 ${uniq('used').length}가지, 규칙에 없는 색 0 |`,
-    `| 글꼴 | 간판, 제목, 메뉴, 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴 | Do Hyeon ${letters('간판')}자, 기본 글꼴 ${letters('기본')}자 |`,
-    `| 글자 크기 | ${SIZES.map(k => parseInt(RULE[k])).join(' ')}px | ${sizes.join(' ')}px. 본문 16px, 가장 작은 글자 ${least(mine, 'small')}px |`,
-    `| 단추 | 높이 44px 이상, 사이 8px 이상 | 누르는 것 ${mine.reduce((n, r) => n + r.taps, 0)}개 중 가장 낮은 것 ${least(mine, 'low')}px, 사이 ${least(mine, 'gap')}px |`,
+    `| 색 | 흰색, 검정 ${RULE.ink}, 회색 ${RULE.gray}, 하늘 ${RULE.sky}, 가는 줄 ${RULE.line}, 빨강 ${RULE.red}. 그림 속 건물과 줄은 옅은 회색 여러 단계. 나머지는 옆집 간판에만: ${SIGN.map(s => s[1]).join(' ')} | 쓰인 색 ${uniq('used').length}가지, 규칙에 없는 색 0 |`,
+    `| 글꼴 | 간판, 제목, 차림표의 메뉴와 값은 Do Hyeon. 나머지는 휴대폰 기본 글꼴 | Do Hyeon ${letters('간판')}자, 기본 글꼴 ${letters('기본')}자 |`,
+    `| 글자 크기 | ${SIZES.map(k => parseInt(RULE[k])).join(' ')}px | ${sizes.join(' ')}px. 제목은 폭 374까지 36, 411까지 40, 412부터 46px. 본문 16px, 가장 작은 글자 ${least(mine, 'small')}px |`,
+    `| 단추 | 높이 44px 이상, 사이 8px 이상 | 단추 ${mine.reduce((n, r) => n + r.taps, 0)}개 중 가장 낮은 것 ${least(mine, 'low')}px, 사이 ${least(mine, 'gap')}px. 출처 링크는 ${least(mine, 'link')}px |`,
     `| 여백 | 4의 배수, 화면 옆 16px | ${uniq('steps').sort((a, b) => a - b).join(' ')}px, 화면 옆 ${least(mine, 'edge')}px |`,
     `| 대비 | 4.5:1 이상 | 글 ${mine.reduce((n, r) => n + r.words, 0).toLocaleString('ko-KR')}곳 중 가장 낮은 것 ${one(least(mine, 'faint'))}:1 |`,
     `| 넘침 | 옆으로 밀리거나 잘린 글 0 | ${Math.max(...mine.map(r => r.over))}px |`].join('\n') + '\n';

@@ -4,7 +4,7 @@
 <table id="table"><tr><th>일부러 만든 일</th><th>화면에 나온 말</th></tr></table><p></p><div id="see"></div>
 <script type="module">
 const site = new URL('../site/', location.href), sleep = ms => new Promise(r => setTimeout(r, ms));
-const at = (latitude, longitude) => ok => ok({ coords: { latitude, longitude } }), no = code => (ok, bad) => bad({ code });
+const at = (latitude, longitude, accuracy = 20) => ok => ok({ coords: { latitude, longitude, accuracy } }), no = code => (ok, bad) => bad({ code });
 
 // 옆집마다의 방위, 어느 옆집도 없는 쪽, 첫 집과 다른 쪽에 있는 옆집. 매주 집이 바뀌어도 맞게 자료에서 셈한다
 const houses = w => { const { at: a, next } = JSON.parse(w.document.querySelector('#data').textContent); return next.map(({ at: b }) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360); };
@@ -12,6 +12,8 @@ const apart = (a, b) => Math.abs((a - b + 540) % 360 - 180), first = w => houses
 const other = w => houses(w).findIndex((t, i, L) => i && apart(t, L[0]) > 45), named = (w, i) => JSON.parse(w.document.querySelector('#data').textContent).next[i].walk + '분';
 // 휴대폰이 head 쪽을 보게 한다. beta 0은 눕힌 것, 90은 세운 것. 떨림을 줄여 따라가서 여러 번 보낸다
 const face = (w, head, beta = 0) => { for (let i = 0; i < 30; i++) w.dispatchEvent(new w.DeviceOrientationEvent('deviceorientationabsolute', { alpha: ((-9 - head) % 360 + 360) % 360, beta, gamma: 0, absolute: true })); };
+// 지금 보여 주는 집이 화면 가운데에 서 있는지
+const middle = w => [...w.document.querySelectorAll('.shop.now')].map(g => g.getBoundingClientRect()).some(r => Math.abs((r.left + r.right) / 2 / w.innerWidth - .5) < .08);
 const lit = $ => `단추 ${$('.big').matches('.on') ? '켜짐' : '꺼짐'}: ${$('.big').innerText.replace(/\s+/g, ' ')}`, way = $ => ['h2', '.min', '.hint'].map(s => $(`.way ${s}`).textContent).join(' ');
 const turn = async (w, $, head, beta) => { $('.big').click(); await sleep(50); face(w, head, beta); return way($) + (w.asked ? ' 위치를 물음' : ''); };
 // 나침반이 없는 컴퓨터에서 돌린다. go를 되풀이해 켜질 때까지
@@ -41,22 +43,33 @@ const cases = [
   ['둘레에 아무 집도 없음', /15분 안에 옆집 없음.*돌려 보기/s, '', 2500, at(37.2417, 131.8648)],
   ['위치 권한을 끔', /위치 권한 꺼짐.*돌려 보기/s, '', 600, no(1)],
   ['자리를 못 찾음', /내 자리를 못 찾음.*돌려 보기/s, '', 600, no(3)],
+  ['위치가 대략으로만 잡힘', /내 자리를 못 찾음.*돌려 보기/s, '', 600, at(37.5446, 127.0559, 3000)],
   ['누르지 않고 옆집 쪽을 봄', /^단추 켜짐: .+원, \d+분$/, (w, $) => { face(w, first(w)); return lit($); }],
   ['누르지 않고 옆집이 없는 쪽을 봄', /^단추 꺼짐: 돌려 보기$/, (w, $) => { face(w, nowhere(w)); return lit($); }],
   ['누르지 않고 다른 옆집 쪽을 봄', /^그 집 간판으로 바뀜|^다른 쪽 옆집 없음/, (w, $) => { const n = other(w); if (n < 0) return '다른 쪽 옆집 없음'; face(w, houses(w)[n]); return lit($).startsWith('단추 켜짐') && lit($).endsWith(named(w, n)) ? '그 집 간판으로 바뀜' : lit($); }],
   ['위치를 묻지 않고 돌려 보다가 옆집 쪽을 봄', /^.+ \d+분 이쪽$/, (w, $) => turn(w, $, first(w))],
   ['세워 들고 옆집 쪽을 봄', /^.+ \d+분 이쪽$/, (w, $) => turn(w, $, first(w), 90)],
   ['돌려 보다가 옆집이 없는 쪽을 봄', /^.+ \d+분 (왼|오른)쪽으로 돌기$/, (w, $) => turn(w, $, nowhere(w))],
-  ['돌려 보다가 다른 옆집 쪽을 보고 지나감', /^그 집이 켜짐, 지나가면 첫 집으로 돌아옴$|^다른 쪽 옆집 없음/, async (w, $) => { const n = other(w); if (n < 0) return '다른 쪽 옆집 없음'; await turn(w, $, first(w)); const was = $('.way h2').textContent; face(w, houses(w)[n]); const on = $('.way h2').textContent !== was && $('.way .hint').textContent === '이쪽'; face(w, nowhere(w)); return `${on ? '그 집이 켜짐' : way($)}, 지나가면 ${$('.way h2').textContent === was ? '첫 집으로 돌아옴' : way($)}`; }],
+  ['돌려 보다가 다른 옆집 쪽을 보고 지나감', /^그 집이 켜짐, 가운데에 섬, 지나가면 첫 집으로 돌아옴$|^다른 쪽 옆집 없음/, async (w, $) => { const n = other(w); if (n < 0) return '다른 쪽 옆집 없음'; await turn(w, $, first(w)); const was = $('.way h2').textContent; face(w, houses(w)[n]); const box = middle(w), on = $('.way h2').textContent !== was && $('.way .hint').textContent === '이쪽'; face(w, nowhere(w)); return `${on ? '그 집이 켜짐' : way($)}, ${box ? '가운데에 섬' : '가운데에서 벗어남'}, 지나가면 ${$('.way h2').textContent === was ? '첫 집으로 돌아옴' : way($)}`; }],
   ['컴퓨터에서 화살표 쪽으로 마우스를 옮김', /^마우스를 (왼|오른)쪽으로 → 켜짐$/, (w, $) => spin($, n => { const to = /오른/.test($('.way .hint').textContent) ? 1 : -1; $('.way').dispatchEvent(new w.PointerEvent('pointermove', { pointerType: 'mouse', clientX: 195 + to * n * 6 })); })],
   ['컴퓨터에서 화살표 키를 누름', /^마우스를 (왼|오른)쪽으로 → 켜짐$/, (w, $) => spin($, () => $('.way').dispatchEvent(new w.KeyboardEvent('keydown', { key: /오른/.test($('.way .hint').textContent) ? 'ArrowRight' : 'ArrowLeft', cancelable: true })))],
+  ['컴퓨터에서 다른 집을 켜고 단추로 마우스를 옮김', /^길찾기가 켠 집으로 감$|^다른 쪽 옆집 없음/, async (w, $) => {
+    if (other(w) < 0) return '다른 쪽 옆집 없음'; $('.big').click(); await sleep(50); const was = $('.way h2').textContent; let x = 195, name; const move = () => $('.way').dispatchEvent(new w.PointerEvent('pointermove', { pointerType: 'mouse', clientX: x += 6 }));
+    for (let n = 0; n < 80 && !name; n++) { move(); if ($('.way').matches('.on') && $('.way h2').textContent !== was) name = $('.way h2').textContent; } for (let n = 0; n < 8; n++) move();
+    return `길찾기가 ${name && decodeURIComponent($('.way .go').href).split('/').at(-1).startsWith(name) ? '켠 집으로 감' : '다른 집으로 감'}`; }],
+  ['나침반이 없는 휴대폰에서 거리를 손으로 밂', /^밀어서 둘러보기 → 켜짐$/, async (w, $) => {
+    w.matchMedia = () => ({ matches: false }); $('.big').click(); await sleep(50); const hint = $('.way .hint').textContent, drag = (type, clientX) => $('.way').dispatchEvent(new w.PointerEvent(type, { pointerType: 'touch', clientX })); drag('pointerdown', 300);
+    let n = 0; for (; n < 120 && !$('.way').matches('.on'); n++) drag('pointermove', 300 - n * 20); return `${hint} → ${$('.way').matches('.on') ? '켜짐' : '안 켜짐'}`; }],
+  ['화면 밖 옆집의 이정표를 누름', /^고른 집 바뀜, 적힌 쪽이 맞음, 마주 보면 사라짐$|^화면 밖 옆집 없음/, async (w, $) => {
+    await turn(w, $, nowhere(w)); const b = [...w.document.querySelectorAll('.edge:not([hidden])')].at(-1); if (!b) return '화면 밖 옆집 없음'; const left = b.matches('.left'); b.click(); const hint = $('.way .hint').textContent; face(w, houses(w)[b.dataset.i]);
+    return `고른 집 ${b.textContent.startsWith($('.way h2').textContent) ? '바뀜' : '그대로'}, 적힌 쪽이 ${hint.startsWith(left ? '왼쪽' : '오른쪽') ? '맞음' : '틀림'}, 마주 보면 ${b.offsetParent ? '남음' : '사라짐'}`; }],
   ['카메라 권한을 끔', /^카메라 권한 꺼짐/, (w, $) => camera(w, $, first(w), 'NotAllowedError')],
   ['뒤쪽 카메라가 없음', /^카메라를 못 켬/, (w, $) => camera(w, $, first(w), 'OverconstrainedError')],
   ['카메라로 옆집 쪽을 봄', /^이쪽, 간판은 왼쪽에서 50%, 거리는 grayscale\(1\)$/, async (w, $) => (await camera(w, $, first(w))).text],
   ['카메라로 옆집이 없는 쪽을 봄', /^(왼쪽으로 돌기, 간판은 왼쪽에서 \d%|오른쪽으로 돌기, 간판은 왼쪽에서 9\d%)/, async (w, $) => (await camera(w, $, nowhere(w))).text],
   ['긴 이름을 카메라로 보며 위아래로 기울임', /^간판 다 보임, 간판 다 보임$/, async (w, $) => { await camera(w, $, first(w)); $('.way h2').textContent = '가나다라마바사아자차카타파하'; $('.way h2').style.setProperty('--rows', 7); return [60, 120].map(beta => { face(w, first(w), beta); const s = $('.way h2').getBoundingClientRect(); return `간판 ${s.top >= 0 && s.bottom <= $('.way h2 + p').getBoundingClientRect().top ? '다 보임' : '잘림'}`; }).join(', '); }],
   ['카메라로 보다가 닫음', /^카메라 꺼짐, 창 닫힘$/, async (w, $) => { const { film } = await camera(w, $, first(w)); $('.way form button').click(); for (let i = 0; i < 40 && $('.way'); i++) await sleep(50); return `${shut(film)}, 창 ${$('.way') ? '열림' : '닫힘'}`; }],
-  ['카메라로 보다가 다른 앱으로 감', /^카메라 꺼짐, 화살표로 돌아옴$/, async (w, $) => { const { film } = await camera(w, $, first(w)); Object.defineProperty(w.document, 'hidden', { value: true }); w.document.dispatchEvent(new w.Event('visibilitychange')); return `${shut(film)}, ${$('.way video') ? '카메라 그대로' : '화살표로 돌아옴'}`; }],
+  ['카메라로 보다가 다른 앱으로 감', /^카메라 꺼짐, 그림으로 돌아옴$/, async (w, $) => { const { film } = await camera(w, $, first(w)); Object.defineProperty(w.document, 'hidden', { value: true }); w.document.dispatchEvent(new w.Event('visibilitychange')); return `${shut(film)}, ${$('.way video') ? '카메라 그대로' : '그림으로 돌아옴'}`; }],
   ['카메라로 보며 다음 옆집을 누름', /^간판 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, first(w)); const was = $('.way h2').textContent; $('.way .more').click(); face(w, first(w), 90); await sleep(200); return `간판 ${$('.way h2').textContent === was ? '그대로' : '바뀜'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
   ['카메라로 다른 옆집 쪽을 봄', /^그 집으로 바뀜, 이쪽, 왼쪽에서 50%, 영상 이어짐$|^다른 쪽 옆집 없음/, async (w, $) => { const n = other(w); if (n < 0) return '다른 쪽 옆집 없음'; await camera(w, $, first(w)); face(w, houses(w)[n], 90); const s = $('.way h2').getBoundingClientRect(); return `${$('.way .min').textContent === named(w, n) ? '그 집으로 바뀜' : '그대로'}, ${$('.way .hint').textContent}, 왼쪽에서 ${Math.round((s.left + s.right) / 2 / $('.way').clientWidth * 100)}%, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
   ['카메라로 보며 작은 간판을 누름', /^고른 집 바뀜, 영상 이어짐$/, async (w, $) => { await camera(w, $, first(w)); const b = $('.hung'), name = b.textContent; b.click(); face(w, first(w), 90); await sleep(200); return `고른 집 ${$('.way h2').textContent === name ? '바뀜' : '그대로'}, 영상 ${$('.way video')?.paused === false ? '이어짐' : '멈춤'}`; }],
@@ -73,10 +86,18 @@ const said = await Promise.all(cases.map(async ([name, want, act, ms, geo, get])
   Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition: geo, watchPosition: () => { w.asked = true; return 0; }, clearWatch() {} } });
   if (act.call) return [name, await act(w, $), want];
   if (act) { $('#q').value = act; $('#q').dispatchEvent(new w.Event('input')); } else $('#here').click();
-  await sleep(ms); return [name, $('#hits').hidden ? '' : $('#hits').innerText.trim(), want];
+  const said = () => $('#hits').hidden ? '' : $('#hits').innerText.trim(); for (let t = 0; t < ms + 6000 && !want.test(said()); t += 100) await sleep(100); return [name, said(), want];      // 바쁜 컴퓨터에서도 그 말이 나올 때까지 기다린다
 }));
 const f = document.createElement('iframe'), html = await (await fetch(site)).text(); f.srcdoc = html.replace(/src="[^"]*app\.js"/, `src="${site}none.js"`); document.querySelector('#see').append(f); await sleep(1500);
 said.push(['단추를 움직이는 파일이 안 옴', f.contentDocument.querySelector('.late')?.innerText ?? '', /못 받음/]);
+// 옆집 둘이 거의 같은 쪽에 있는 맛집을 찾아, 집마다 골라 그쪽을 본다
+let near; for (const [id] of (await (await fetch(new URL('search.json', site))).json()).filter(r => r[0])) { near = new URL(`m/${id}/`, site); const L = houses({ document: new DOMParser().parseFromString(await (await fetch(near)).text(), 'text/html') }); if (L.some((t, i) => i && apart(t, L[0]) < 10)) break; }
+const g = Object.assign(document.createElement('iframe'), { src: near }); document.querySelector('#see').append(g); await new Promise(r => g.onload = r);
+const w = g.contentWindow, $ = s => w.document.querySelector(s), all = houses(w), from = JSON.parse($('#data').textContent).at; let good = 0, move; Object.defineProperty(w.navigator, 'geolocation', { value: { watchPosition: ok => { move = ok; return 0; }, clearWatch() {} } }); $('.point').click(); await sleep(50);
+for (const t of all) { face(w, t + 180); face(w, t); good += $('.way').matches('.on') && middle(w); $('.more').click(); }
+said.push(['옆집이 거의 같은 쪽에 모여 있음', `${all.length}곳 중 ${good}곳이 고르면 가운데에 섬`, /^(\d)곳 중 \1곳이/]);
+const top = () => $('.way form span').textContent, was = top(); at(from[0] + .002, from[1], 3000)(move); const rough = top() === was; at(from[0] + .004, from[1])(move);
+said.push(['걸어가며 위치가 바뀜', `대략의 위치는 ${rough ? '안 씀' : '씀'}, ${top()}, 거리의 분이 글의 분과 ${$('.mins.now').textContent === $('.way .min').textContent ? '같음' : '다름'}`, /^대략의 위치는 안 씀, 내 자리에서, 거리의 분이 글의 분과 같음$/]);
 document.querySelector('#table').insertAdjacentHTML('beforeend', said.map(([a, b, want]) => `<tr class="${want.test(b) ? '' : 'bad'}"><td>${a}</td><td>${b}</td></tr>`).join(''));
 document.querySelector('p').textContent = `${said.length}가지 중 ${said.filter(([, b, want]) => want.test(b)).length}가지 맞음`;
 </script>

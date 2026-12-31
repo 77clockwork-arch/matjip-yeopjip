@@ -5,5 +5,5 @@
   .scan { display: flex; align-items: center; gap: 20px; margin-top: 32px; font: 400 var(--menu) var(--board); }      /* 들고 도는 것은 휴대폰에서 */
   .scan svg { width: 116px; height: 116px; }
   .two > section { margin-top: 24px; }
-  #street { margin-inline: 0; }
+  .at, .scene { margin-inline: 0; }      /* 그림을 옆 칸의 폭에 맞춘다 */
 }
